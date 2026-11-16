@@ -7,10 +7,8 @@ import pandas as pd
 from sklearn.metrics.pairwise import cosine_similarity
 
 from search.embedding_cache import EmbeddingCache
+from search.options import MAX_PAPERS
 from storage.paper_metadata import read_paper_metadata
-
-
-REVIEWER_PAPER_COUNT = 10000
 
 
 def aligned_author_values(values, author_count):
@@ -55,18 +53,18 @@ class SimilarityEnginePapers:
     def vectorize(self, text):
         return self.vectorizer.transform([text])
 
-    def score_papers_for_year(self, query_vector, year):
+    def score_papers_for_year(self, query_vector, year, options):
         proposal_hits = []
         embeddings, original_row_indices = self.load_year_embeddings(year)
 
         sims = cosine_similarity(query_vector, embeddings).ravel()
 
-        top_idx = np.argsort(sims)[-REVIEWER_PAPER_COUNT:][::-1]
+        top_idx = np.argsort(sims)[-MAX_PAPERS:][::-1]
 
         for idx in top_idx:
             similarity = float(sims[idx])
 
-            if similarity >= 0.92:
+            if similarity >= 0.92 or similarity < options["min_similarity"]:
                 continue
 
             original_row_index = int(original_row_indices[idx])

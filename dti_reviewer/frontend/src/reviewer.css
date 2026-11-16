@@ -243,3 +243,15 @@
 .export-more { margin-top: 8px; padding-top: 10px; border-top: 1px solid #e1e7ed; }
 .export-more summary { cursor: pointer; margin-bottom: 6px; font-size: 13px; }
 .export-error { color: #991b1b; font-size: 12px; margin-top: 12px; }
+
+.search-options { margin-top: 24px; border-top: 1px solid var(--reviewer-line); }
+.search-options > summary { cursor: pointer; padding: 18px 0; font-size: 14px; font-weight: 600; }
+.search-options > summary span { margin-left: 12px; color: #586b7c; font-size: 12px; font-weight: 400; }
+.search-options-body { display: grid; gap: 16px; min-width: 0; padding-bottom: 16px; }
+.search-options-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.search-options-body h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.search-options-body p { margin: 0; max-width: 75ch; color: #586b7c; font-size: 12px; line-height: 1.6; }
+.search-options-body .reviewer-select-trigger { width: 100%; height: 40px; }
+.search-option-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.search-option-chips > span { padding: 6px 10px; background: var(--reviewer-soft); border: 1px solid var(--reviewer-line); border-radius: var(--radius); font-size: 12px; overflow-wrap: anywhere; }
+.search-option-chips > button { height: auto; white-space: normal; text-align: left; overflow-wrap: anywhere; }

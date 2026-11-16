@@ -4,6 +4,7 @@ import { ChatsCircle } from "@phosphor-icons/react"
 import { ResultTable, type SearchResults } from "../components/reviewers/ResultTable"
 import { ReviewerProgress, type SearchProgress } from "../components/reviewers/ReviewerProgress"
 import { Button } from "../components/ui/button"
+import { searchOptionLabels, type SearchOptionsValue } from "../components/SearchOptions"
 import "../reviewer.css"
 
 type SavedSearch = SearchProgress & {
@@ -12,6 +13,7 @@ type SavedSearch = SearchProgress & {
   objective: string
   abstract: string
   state: "PENDING" | "PROGRESS" | "SUCCESS" | "FAILURE"
+  options?: SearchOptionsValue
   results?: SearchResults
   message?: string
 }
@@ -58,13 +60,16 @@ export default function SearchPage() {
         {search && <p>{search.objective}</p>}
       </header>
       {search && <details className="saved-abstract"><summary>View search text</summary><p>{search.abstract}</p></details>}
+      {search?.options && <div className="search-option-chips" aria-label="Saved search options">
+        {searchOptionLabels(search.options).map(({ key, text }) => <span key={key}>{text}</span>)}
+      </div>}
       {error ? <p role="alert" className="search-error">{error}</p>
         : !search ? <p role="status">Loading search…</p>
         : running ? <ReviewerProgress progress={search.state === "PROGRESS" ? search : null} />
         : search.state === "FAILURE" ? <p role="alert" className="search-error">{search.message}</p>
         : search.results && (search.results.authors.length
           ? <ResultTable results={search.results} searchId={search.id} />
-          : <p className="reviewer-empty">No matching people found. Try a different search or year range.</p>)}
+          : <p className="reviewer-empty">No matching people found. Try a different search, year range, or search options.</p>)}
       <div className="form-actions"><Button asChild variant="outline"><Link to="/">New search</Link></Button></div>
     </main>
   )

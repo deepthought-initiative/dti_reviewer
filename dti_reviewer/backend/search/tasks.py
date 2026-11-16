@@ -3,7 +3,8 @@ from time import monotonic
 from celery.signals import worker_init
 
 from celery_app import celery
-from search.similarity_engine import REVIEWER_PAPER_COUNT, SimilarityEnginePapers
+from search.similarity_engine import SimilarityEnginePapers
+from search.options import filter_reviewers, validate_options
 from storage.vector_store import load_vector
 from storage.search_history import save_search_state
 from storage.paper_metadata import YEARS, is_valid_year_range
@@ -26,11 +27,11 @@ def preload_embeddings(**kwargs):
 
 @celery.task(bind=True)
 def query_experts_task(
-    self, vector_id, objective, title, year_start, year_end, database=None
+    self, vector_id, objective, title, year_start, year_end, options, database=None
 ):
     try:
         results = find_reviewers(
-            self, vector_id, objective, title, database, year_start, year_end
+            self, vector_id, objective, title, database, year_start, year_end, options
         )
         save_search_state(database, self.request.id, "SUCCESS", results=results)
         return results
@@ -38,15 +39,17 @@ def query_experts_task(
         save_search_state(
             database, self.request.id, "FAILURE",
             error="Search failed. Please start a new search.",
+            progress={"options": options},
         )
         raise
 
 
 def find_reviewers(
-    self, vector_id, objective, title, database, year_start, year_end
+    self, vector_id, objective, title, database, year_start, year_end, options
 ):
     if not is_valid_year_range(year_start, year_end):
         raise ValueError("Invalid search year range")
+    options = validate_options(options)
     similarity_engine = initialize_similarity_engine()
     query_vector = load_vector(vector_id)
     if query_vector is None:
@@ -57,6 +60,7 @@ def find_reviewers(
 
     def report_progress(stage, percent, **details):
         progress = {
+            "options": options,
             "stage": stage,
             "percent": percent,
             "papers_scored": papers_scored,
@@ -68,7 +72,7 @@ def find_reviewers(
     report_progress("scoring", 0)
     for year in range(year_start, year_end + 1):
         year_hits, year_paper_count = similarity_engine.score_papers_for_year(
-            query_vector, year
+            query_vector, year, options
         )
         proposal_hits.extend(year_hits)
         papers_scored += year_paper_count
@@ -80,7 +84,7 @@ def find_reviewers(
         key=lambda hit: hit[2],
         reverse=True,
     )
-    top_papers_for_objective = proposal_hits[:REVIEWER_PAPER_COUNT]
+    top_papers_for_objective = proposal_hits[:options["max_papers"]]
     total_papers = len(top_papers_for_objective)
     papers_read = 0
     last_update = monotonic()
@@ -107,9 +111,10 @@ def find_reviewers(
     report_progress(
         "grouping", 1, papers_read=papers_read, total_papers=total_papers
     )
-    authors = similarity_engine.rollup(rows)
+    authors = filter_reviewers(similarity_engine.rollup(rows), options)
 
     return {
+        "options": options,
         "year_start": year_start,
         "year_end": year_end,
         "counts": {

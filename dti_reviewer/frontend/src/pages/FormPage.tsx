@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import SearchOptions, { defaultSearchOptions } from "@/components/SearchOptions"
 import PanelFields from "@/components/PanelFields"
 import "../reviewer.css"
 
@@ -41,6 +42,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
     const [abstract, setAbstract] = useState("")
     const [yearStart, setYearStart] = useState(String(FIRST_YEAR))
     const [yearEnd, setYearEnd] = useState(String(LAST_YEAR))
+    const [options, setOptions] = useState({ ...defaultSearchOptions })
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -70,6 +72,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    options: panel ? defaultSearchOptions : options,
                     vector_id,
                     ...query,
                     year_start: Number(yearStart),
@@ -77,7 +80,10 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                 }),
             })
             if (resp.status === 401) return navigate("/login", { replace: true })
-            if (!resp.ok) throw new Error(`Enqueue failed: HTTP ${resp.status}`)
+            if (!resp.ok) {
+                const data = await resp.json()
+                throw new Error(data.message || `Enqueue failed: HTTP ${resp.status}`)
+            }
             const { task_id } = await resp.json()
 
             if (mounted.current) navigate(`/chat/${task_id}`)
@@ -156,6 +162,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                             value={yearEnd} onChange={(event) => setYearEnd(event.target.value)} required />
                     </label>
                 </div>
+                {!panel && <SearchOptions value={options} onChange={setOptions} disabled={loading} />}
                 <div className="form-actions">
                     <span>Paper coverage: {FIRST_YEAR}–{LAST_YEAR}</span>
                     <Button type="submit" disabled={loading || savingPreset} size="lg">

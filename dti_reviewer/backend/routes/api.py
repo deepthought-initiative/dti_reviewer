@@ -7,6 +7,7 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 
 from celery_app import celery
+from search.options import validate_options
 from search.tasks import initialize_similarity_engine, query_experts_task
 from storage.vector_store import save_vector
 from storage.db import get_db
@@ -96,11 +97,17 @@ def search():
         )
         return jsonify(message=message), 400
 
+    try:
+        options = validate_options(data.get("options"))
+    except ValueError as error:
+        return jsonify(message=str(error)), 400
+
     search_id = str(uuid4())
     db = get_db()
     db.execute(
-        "INSERT INTO searches (id, user_id, title, objective, abstract) VALUES (?, ?, ?, ?, ?)",
-        (search_id, current_user.id, title, objective, abstract),
+        "INSERT INTO searches (id, user_id, title, objective, abstract, progress) VALUES (?, ?, ?, ?, ?, ?)",
+        (search_id, current_user.id, title, objective, abstract,
+         json.dumps({"options": options})),
     )
     db.commit()
     try:
@@ -108,6 +115,7 @@ def search():
             args=[vector_id, objective, title],
             kwargs={
                 "database": current_app.config["DATABASE"],
+                "options": options,
                 "year_start": year_start,
                 "year_end": year_end,
             },
@@ -120,6 +128,7 @@ def search():
             search_id,
             "FAILURE",
             error="Search could not be queued. Please start a new search.",
+            progress={"options": options},
         )
     return jsonify(message="Task submitted", task_id=search_id), 202
 
@@ -158,8 +167,11 @@ def task_status(task_id):
         "id": row["id"], "title": row["title"], "objective": row["objective"],
         "abstract": row["abstract"], "created_at": row["created_at"], "state": state,
     }
+    if row["progress"]:
+        response["options"] = json.loads(row["progress"]).get("options")
     if state == "SUCCESS":
         response["results"] = json.loads(row["results"])
+        response["options"] = response["results"].get("options")
     elif state == "PROGRESS":
         response.update(json.loads(row["progress"]))
     elif state == "FAILURE":

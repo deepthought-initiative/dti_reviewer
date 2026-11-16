@@ -1,0 +1,21 @@
+search.options
+==============
+
+.. py:module:: search.options
+
+
+
+
+
+
+Module Contents
+---------------
+
+.. py:data:: MAX_PAPERS
+   :value: 10000
+
+
+.. py:function:: validate_options(options)
+
+.. py:function:: filter_reviewers(authors, options)
+

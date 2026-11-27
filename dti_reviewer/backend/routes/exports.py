@@ -31,11 +31,35 @@ FORMATS = {
 @exports_bp.before_request
 @login_required
 def protect_exports():
+    """Require a logged-in user and a valid CSRF token for every export."""
     current_app.extensions["csrf"].protect()
 
 
 @exports_bp.post("/<search_id>")
 def export_reviewers(search_id):
+    """
+    Download chosen reviewers of a finished search.
+
+    Handles ``POST /api/exports/<search_id>``. The JSON body holds
+    ``format`` (a key of `FORMATS`), ``columns`` (names from `FIELDS`),
+    ``rows`` (indices into the search's ``authors`` list) and ``k``.
+    The ``top_k_similarity`` column is the average similarity of the
+    reviewer's *k* best papers, exported as
+    ``top_<k>_average_similarity``.
+
+    Parameters
+    ----------
+    search_id : str
+        ID of a search owned by the current user.
+
+    Returns
+    -------
+    flask.Response or tuple of (flask.Response, int)
+        The file as an attachment named ``reviewers.<format>``.
+        Status 400 for an invalid selection, 404 if the search is not
+        found, 409 if it has not finished, 413 if the request is over
+        4 MB, or 500 if the file cannot be written.
+    """
     if request.content_length is not None and request.content_length > 4_000_000:
         return jsonify(message="Export selection is too large."), 413
     data = request.get_json(silent=True)
@@ -95,6 +119,31 @@ def export_reviewers(search_id):
 
 
 def serialize_export(frame, kind):
+    """
+    Write *frame* to bytes in the file format *kind*.
+
+    CSV text cells that start with ``=``, ``+``, ``-`` or ``@`` get a
+    leading ``'`` so spreadsheet apps do not run them as formulas.
+    XLSX cells are stored as explicit strings for the same reason.
+
+    Parameters
+    ----------
+    frame : pandas.DataFrame
+        The rows and columns to export.
+    kind : {'csv', 'xlsx', 'parquet', 'h5', 'json'}
+        The file format.
+
+    Returns
+    -------
+    bytes
+        The file content. CSV starts with a UTF-8 byte order mark so
+        Excel reads it as UTF-8.
+
+    Raises
+    ------
+    ValueError
+        If an XLSX cell would hold more than 32767 characters.
+    """
     if kind == "json":
         return frame.to_json(orient="records", force_ascii=False, double_precision=15).encode()
     if kind == "csv":

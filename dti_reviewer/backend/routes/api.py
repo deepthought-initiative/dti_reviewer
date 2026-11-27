@@ -24,10 +24,28 @@ api_bp.after_request(no_cache)
 @api_bp.before_request
 @login_required
 def require_login():
+    """Require a logged-in user for every route in this blueprint."""
     return None
 
 
 def get_query(client_ip):
+    """
+    Read and check the ``abstract`` field of the JSON request body.
+
+    Parameters
+    ----------
+    client_ip : str
+        Address of the client, used only in log messages.
+
+    Returns
+    -------
+    query : str or None
+        The abstract without surrounding whitespace, or None if it is
+        invalid.
+    error : tuple of (flask.Response, int) or None
+        A 400 response that names the problem, or None if the abstract
+        is valid.
+    """
     data = request.get_json()
     query = data.get("abstract") if data else None
 
@@ -54,6 +72,18 @@ def get_query(client_ip):
 
 @api_bp.route("/vectorize", methods=["POST"])
 def vectorize():
+    """
+    Turn an abstract into a query vector at ``POST /vectorize``.
+
+    The JSON body holds ``abstract``. The vector is kept in Redis for
+    one hour and is passed to `search` by its ID.
+
+    Returns
+    -------
+    tuple of (flask.Response, int)
+        ``{"vector_id": ...}`` with status 201, or status 400 if the
+        abstract is missing, empty or shorter than three characters.
+    """
     client_ip = request.environ.get("HTTP_X_FORWARDED_FOR", request.remote_addr)
     logger.info(f"Search request received from {client_ip}")
 
@@ -69,6 +99,21 @@ def vectorize():
 
 @api_bp.route("/search", methods=["POST"])
 def search():
+    """
+    Start a reviewer search at ``POST /search``.
+
+    The JSON body holds ``abstract``, ``vector_id`` (from `vectorize`),
+    ``objective``, ``title``, ``year_start``, ``year_end`` and
+    ``options`` (see `validate_options`). The search is saved for the
+    current user and queued as a Celery task whose ID is the search ID.
+    If the task cannot be queued, the search is saved as failed.
+
+    Returns
+    -------
+    tuple of (flask.Response, int)
+        ``{"task_id": ...}`` with status 202, or status 400 with a
+        message for invalid input.
+    """
     client_ip = request.environ.get("HTTP_X_FORWARDED_FOR", request.remote_addr)
     data = request.get_json()
     vector_id = data.get("vector_id") if data else None
@@ -135,6 +180,18 @@ def search():
 
 @api_bp.route("/api/history", methods=["GET"])
 def search_history():
+    """
+    List the current user's searches at ``GET /api/history``, newest first.
+
+    Each page holds up to 50 searches. The optional ``before`` query
+    parameter takes the ``next_cursor`` of the previous page.
+
+    Returns
+    -------
+    flask.Response
+        ``{"searches": [...], "next_cursor": ...}``, where
+        ``next_cursor`` is None on the last page.
+    """
     before = request.args.get("before", "9999")
     rows = get_db().execute(
         "SELECT id, title, objective, created_at, state FROM searches "
@@ -150,6 +207,25 @@ def search_history():
 
 @api_bp.route("/status/<task_id>", methods=["GET"])
 def task_status(task_id):
+    """
+    Report the state of a search at ``GET /status/<task_id>``.
+
+    A search that is still pending or in progress is checked against
+    Celery, and is saved as failed if its task failed or was revoked.
+
+    Parameters
+    ----------
+    task_id : str
+        ID of the search.
+
+    Returns
+    -------
+    flask.Response or tuple of (flask.Response, int)
+        The search fields and ``state``, plus ``results`` on success,
+        the progress details while running, or ``message`` on failure.
+        Status 404 if the search does not exist or belongs to another
+        user.
+    """
     row = get_db().execute(
         "SELECT * FROM searches WHERE id = ? AND user_id = ?",
         (task_id, current_user.id),

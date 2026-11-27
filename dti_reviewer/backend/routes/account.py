@@ -13,6 +13,20 @@ account_bp = Blueprint("account", __name__)
 @account_bp.post("/password")
 @login_required
 def change_password():
+    """
+    Change the logged-in user's password at ``POST /auth/password``.
+
+    The JSON body holds ``current_password``, ``new_password`` and
+    ``confirm_password``. On success the user's session ID is replaced,
+    which logs out every session of the account, including this one.
+
+    Returns
+    -------
+    tuple of (str or flask.Response, int)
+        An empty 204 response on success. Status 400 for invalid input,
+        a wrong current password or an external (OIDC) account, and
+        status 409 if the account changed after this session logged in.
+    """
     if current_app.config["AUTH_MODE"] != "local":
         return jsonify(message="Manage your password with your identity provider"), 400
     data = request.get_json()

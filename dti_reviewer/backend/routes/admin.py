@@ -14,18 +14,34 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/admin/users")
 @admin_bp.before_request
 @login_required
 def require_admin():
+    """Require a logged-in admin for every route in this blueprint."""
     if not current_user.is_admin:
         return jsonify(message="Admin access required"), 403
 
 
 @admin_bp.after_request
 def no_cache(response):
+    """Tell the browser not to cache *response*, and return it."""
     response.headers["Cache-Control"] = "no-store"
     return response
 
 
 @admin_bp.route("", methods=["GET", "POST"])
 def users():
+    """
+    List users or create a local user at ``/auth/admin/users``.
+
+    ``GET`` returns every user. ``POST`` takes a JSON body with
+    ``username``, ``password`` and an optional boolean ``is_admin``,
+    and works only in local login mode.
+
+    Returns
+    -------
+    flask.Response or tuple of (flask.Response, int)
+        ``GET`` returns ``{"users": [...]}``. ``POST`` returns the new
+        ``user_id`` with status 201, status 400 for invalid input or
+        OIDC mode, or status 409 if the username already exists.
+    """
     db = get_db()
 
     if request.method == "GET":
@@ -71,6 +87,30 @@ def users():
     "/<int:user_id>", methods=["PATCH", "DELETE"]
 )
 def update_user(user_id):
+    """
+    Change or remove the user *user_id* at ``/auth/admin/users/<user_id>``.
+
+    ``PATCH`` takes one of ``{"is_admin": bool}``,
+    ``{"is_blocked": bool}`` or ``{"password": ..., "confirm_password": ...}``.
+    Blocking and password resets replace the user's session ID, which
+    logs them out. Password resets work only for local accounts.
+    ``DELETE`` removes a local account. An OIDC account is blocked
+    instead, because the next external login would create it again.
+    Admins cannot use these routes to remove their own admin access,
+    block or delete themselves, or reset their own password.
+
+    Parameters
+    ----------
+    user_id : int
+        ID of the user to change.
+
+    Returns
+    -------
+    tuple of (str or flask.Response, int)
+        An empty 204 response on success, status 400 for invalid input
+        or a change to the admin's own account, or status 404 if the
+        user does not exist or the action does not apply to the account.
+    """
     if request.method == "DELETE" and user_id == current_user.id:
         return jsonify(message="You cannot delete your own account"), 400
     db = get_db()

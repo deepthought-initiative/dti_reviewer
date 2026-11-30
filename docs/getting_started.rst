@@ -1,61 +1,52 @@
-Getting Started
+Getting started
 ===============
 
-This guide will help you get DTI Reviewer up and running on your local machine.
+DTI Reviewer runs as a set of Docker containers: the web app, the API, a
+background worker and Redis.
 
-Installation
+Requirements
 ------------
+
+- Docker with Docker Compose.
+- The paper data:
+
+  - NASA ADS records as one parquet file per year
+    (``year=<year>/data.parquet``).
+  - TF-IDF vectors of the refereed papers, one folder per year.
+  - The fitted TF-IDF vectorizer (a ``.joblib`` file).
+
+Run
+---
 
 1. Clone the repository:
 
    .. code-block:: bash
 
       git clone https://github.com/deepthought-initiative/dti_reviewer.git
-      cd dti_reviewer
+      cd dti_reviewer/dti_reviewer
 
-2. Set up the backend:
-
-   .. code-block:: bash
-
-      cd dti_reviewer/backend
-      conda env create -f environment.yml
-      conda activate dti_reviewer
-
-3. Set up the frontend:
+2. Point the app at the data and set a secret key:
 
    .. code-block:: bash
 
-      cd dti_reviewer/frontend
-      npm install
+      export SECRET_KEY=<a long random string>
+      export ADS_UNIFIED_DIR=/path/to/ads/parquet
+      export EMBEDDINGS_DIR=/path/to/embeddings
+      export VECTORIZER_PATH=/path/to/tfidf_vectorizer.joblib
 
-Running the Application
------------------------
-
-1. Start the backend server:
-
-   .. code-block:: bash
-
-      cd dti_reviewer/backend
-      flask --app app run
-
-   The api would be running at http://127.0.0.1:5000
-
-2. Start the frontend development server:
+3. Start everything:
 
    .. code-block:: bash
 
-      cd dti_reviewer/frontend
-      npm run dev
+      docker compose up --build
 
-3. Access the frontend application at http://localhost:5173
+   On the first start, the ``metadata`` service builds a lookup database of
+   paper records. The worker starts when the metadata build finishes.
 
-Using Docker
-------------
+4. Create the first user, as an admin:
 
-Alternatively, you can run the entire application using Docker Compose:
+   .. code-block:: bash
 
-.. code-block:: bash
+      docker compose exec backend conda run -n dti_reviewer flask create-user <name> --admin
 
-   docker-compose up --build
-
-The application will be available at http://localhost:3000
+5. Open http://localhost and log in.

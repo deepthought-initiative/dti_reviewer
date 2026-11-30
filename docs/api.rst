@@ -1,153 +1,50 @@
-API Reference
-=============
+HTTP API
+========
 
-The DTI Reviewer API provides endpoints for expert search.
+The web app talks to the backend through the routes below. Every route needs a
+logged-in session. Requests changing data under ``/auth`` and
+``/api/exports`` also need the CSRF token from ``GET /auth/session``, sent in
+the ``X-CSRFToken`` header.
 
-Summary Table
-~~~~~~~~~~~~~
+The request bodies and status codes are described in the
+:doc:`Python reference <autoapi/index>`, in the ``routes`` modules.
+
+Search
+------
 
 .. list-table::
    :header-rows: 1
 
-   * - Endpoint
-     - Method
-     - Description
-   * - ``/search``
-     - POST
-     - Submit a search query
-   * - ``/status/<task_id>``
-     - GET
-     - Get the status/results for the task
+   * - Route
+     - Purpose
+   * - ``POST /vectorize``
+     - Turn an abstract into a query vector.
+   * - ``POST /search``
+     - Start a reviewer search from a query vector and the proposal details.
+   * - ``GET /status/<id>``
+     - Return the progress or the results of a search.
+   * - ``GET /api/history``
+     - List the current user's past searches.
+   * - ``POST /api/exports/<id>``
+     - Download reviewers from a finished search as a file.
+   * - ``/api/panel-presets``
+     - List, save and delete research field presets.
 
+Accounts
+--------
 
-Endpoints
-~~~~~~~~~
+.. list-table::
+   :header-rows: 1
 
-Search Experts
---------------
-
-Find experts based on a research abstract.
-
-**POST** ``/search``
-
-Submit a research abstract or topic to search for similar experts.
-
-**Request**
-
-.. code-block:: http
-
-   POST /search
-   Content-Type: application/json
-
-   {
-     "query": "Your research abstract text here..."
-   }
-
-**Response** (202 Accepted)
-
-.. code-block:: json
-
-   {
-     "message": "Task submitted",
-     "task_id": "some-task-id"
-   }
-
-**Error responses:**
-
-- ``400 Bad Request`` if ``query`` is missing, empty, or too short.
-
-  .. code-block:: json
-
-     {
-       "message": "Missing 'query' parameter",
-       "results": []
-     }
-
-  .. code-block:: json
-
-     {
-       "message": "Query cannot be empty",
-       "results": []
-     }
-
-  .. code-block:: json
-
-     {
-       "message": "Query too short. Minimum 3 characters",
-       "results": []
-     }
-
-- ``500 Internal Server Error`` if the task could not be enqueued.
-
-**Parameters:**
-
-- ``query`` (string, required): The research abstract or topic to search with.
-
-Check Task Status
-~~~~~~~~~~~~~~~~~
-
-Check the progress or results of a search task.
-
-**GET** ``/status/<task_id>``
-
-Poll this endpoint to retrieve the status and results for your submitted search.
-
-**Response:**
-
-- While processing:
-
-  .. code-block:: json
-
-     {
-       "state": "PENDING"
-     }
-
-  .. code-block:: json
-
-     {
-       "state": "PROGRESS",
-       "percent": 67
-     }
-
-- On success:
-
-  .. code-block:: json
-
-     {
-       "state": "SUCCESS",
-       "results": [
-         {
-           "orcid": "A",
-           "author": "Alice",
-           "similarity": 1.0,
-           "name_variations": ["Alice"]
-         }
-       ]
-     }
-
-- On error:
-
-  .. code-block:: json
-
-     {
-       "state": "FAILURE",
-       "message": "Error message here"
-     }
-
-- **HTTP Status codes:**
-  - 202 Accepted for ``PENDING`` and ``PROGRESS``
-  - 200 OK for ``SUCCESS``
-  - 500 Internal Server Error for other failures
-
-Response Fields
-~~~~~~~~~~~~~~~
-
-- ``message`` (string): Status or error message
-- ``task_id`` (string): Task identifier (on ``/search``)
-- ``state`` (string): Task state: ``"PENDING"``, ``"PROGRESS"``, ``"SUCCESS"``, ``"FAILURE"``
-- ``percent`` (number): Progress percentage (if available)
-- ``results`` (array): List of experts (on success), with fields:
-  - ``orcid`` (string): ORCID identifier
-  - ``author`` (string): Name of the expert
-  - ``similarity`` (number): Similarity score
-  - ``name_variations`` (array): Other name variations
+   * - Route
+     - Purpose
+   * - ``GET /auth/session``
+     - Return the login state and a CSRF token.
+   * - ``GET``, ``POST /auth/login``
+     - Log in.
+   * - ``POST /auth/logout``
+     - Log out.
+   * - ``POST /auth/password``
+     - Change the current user's password.
+   * - ``/auth/admin/users``
+     - Admin only: list, create, block and delete users.

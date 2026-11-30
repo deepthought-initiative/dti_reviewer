@@ -46,12 +46,55 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="search.options.validate_options">
 <span class="sig-prename descclassname"><span class="pre">search.options.</span></span><span class="sig-name descname"><span class="pre">validate_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.options.validate_options" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Check the search options sent by the client.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>options</strong> (<em>dict</em>) – Must have exactly these keys: <code class="docutils literal notranslate"><span class="pre">min_similarity</span></code> (at least 0
+and below 0.92, the near-duplicate cutoff), <code class="docutils literal notranslate"><span class="pre">max_papers</span></code> and
+<code class="docutils literal notranslate"><span class="pre">min_papers</span></code> (whole numbers from 1 to <cite>MAX_PAPERS</cite>, with
+<code class="docutils literal notranslate"><span class="pre">min_papers</span></code> at most <code class="docutils literal notranslate"><span class="pre">max_papers</span></code>), <code class="docutils literal notranslate"><span class="pre">orcid</span></code> (<code class="docutils literal notranslate"><span class="pre">'any'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'present'</span></code> or <code class="docutils literal notranslate"><span class="pre">'missing'</span></code>), <code class="docutils literal notranslate"><span class="pre">affiliation_mode</span></code>
+(<code class="docutils literal notranslate"><span class="pre">'any'</span></code>, <code class="docutils literal notranslate"><span class="pre">'contains'</span></code>, <code class="docutils literal notranslate"><span class="pre">'excludes'</span></code>, <code class="docutils literal notranslate"><span class="pre">'present'</span></code> or
+<code class="docutils literal notranslate"><span class="pre">'missing'</span></code>) and <code class="docutils literal notranslate"><span class="pre">affiliation_text</span></code> (at most 300
+characters, required for <code class="docutils literal notranslate"><span class="pre">'contains'</span></code> and <code class="docutils literal notranslate"><span class="pre">'excludes'</span></code>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A copy of <em>options</em> with <code class="docutils literal notranslate"><span class="pre">affiliation_text</span></code> stripped of
+surrounding whitespace.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If an option is missing or invalid. The message is shown to
+the user.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="search.options.filter_reviewers">
 <span class="sig-prename descclassname"><span class="pre">search.options.</span></span><span class="sig-name descname"><span class="pre">filter_reviewers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">authors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.options.filter_reviewers" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Keep the reviewers that pass the user’s filters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>authors</strong> (<em>pandas.DataFrame</em>) – One row per reviewer, as returned by
+<cite>SimilarityEnginePapers.rollup</cite>. Reads the <code class="docutils literal notranslate"><span class="pre">n_papers</span></code>,
+<code class="docutils literal notranslate"><span class="pre">orcid</span></code> and <code class="docutils literal notranslate"><span class="pre">affiliation</span></code> columns.</p></li>
+<li><p><strong>options</strong> (<em>dict</em>) – Validated search options, see <cite>validate_options</cite>. Affiliation
+text matches without regard to case.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The rows of <em>authors</em> that pass every filter, in their
+original order.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

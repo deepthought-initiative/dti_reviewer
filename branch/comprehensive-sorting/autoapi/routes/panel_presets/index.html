@@ -51,22 +51,66 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.panel_presets.protect_presets">
 <span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">protect_presets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.protect_presets" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Require a logged-in user, and a valid CSRF token for changes.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.panel_presets.list_presets">
 <span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">list_presets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.list_presets" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>List the current user’s panel presets at <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/panel-presets</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;presets&quot;:</span> <span class="pre">[...]}</span></code>, sorted by name without regard to case.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.panel_presets.delete_preset">
 <span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">delete_preset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">preset_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.delete_preset" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Delete one of the current user’s panel presets.</p>
+<p>Handles <code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/api/panel-presets/&lt;preset_id&gt;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>preset_id</strong> (<em>int</em>) – ID of the preset.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An empty 204 response, or status 404 if the user has no such
+preset.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple of (str or flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.panel_presets.save_preset">
 <span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">save_preset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">preset_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.save_preset" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Create or replace one of the current user’s panel presets.</p>
+<p>Handles <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/panel-presets</span></code> and
+<code class="docutils literal notranslate"><span class="pre">PUT</span> <span class="pre">/api/panel-presets/&lt;preset_id&gt;</span></code>. The JSON body holds
+<code class="docutils literal notranslate"><span class="pre">name</span></code> (1 to 120 characters), <code class="docutils literal notranslate"><span class="pre">keywords</span></code> (3 to 20,000
+characters) and an optional <code class="docutils literal notranslate"><span class="pre">source_field</span></code> (1 to 200
+characters). Text is saved without surrounding whitespace.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>preset_id</strong> (<em>int</em><em>, </em><em>optional</em>) – ID of the preset to replace. None creates a new preset.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">{&quot;preset&quot;:</span> <span class="pre">{...}}</span></code> with status 201 when created or 200 when
+replaced. Status 400 for invalid input, 404 if the preset is
+not found, or 409 if the user already has a preset with this
+name.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple of (flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

@@ -17,13 +17,75 @@ Module Contents
 
 .. py:function:: require_login()
 
+   Require a logged-in user for every route in this blueprint.
+
+
 .. py:function:: get_query(client_ip)
+
+   Read and check the ``abstract`` field of the JSON request body.
+
+   :param client_ip: Address of the client, used only in log messages.
+   :type client_ip: str
+
+   :returns: * **query** (*str or None*) -- The abstract without surrounding whitespace, or None if it is
+               invalid.
+             * **error** (*tuple of (flask.Response, int) or None*) -- A 400 response that names the problem, or None if the abstract
+               is valid.
+
 
 .. py:function:: vectorize()
 
+   Turn an abstract into a query vector at ``POST /vectorize``.
+
+   The JSON body holds ``abstract``. The vector is kept in Redis for
+   one hour and is passed to `search` by its ID.
+
+   :returns: ``{"vector_id": ...}`` with status 201, or status 400 if the
+             abstract is missing, empty or shorter than three characters.
+   :rtype: tuple of (flask.Response, int)
+
+
 .. py:function:: search()
+
+   Start a reviewer search at ``POST /search``.
+
+   The JSON body holds ``abstract``, ``vector_id`` (from `vectorize`),
+   ``objective``, ``title``, ``year_start``, ``year_end`` and
+   ``options`` (see `validate_options`). The search is saved for the
+   current user and queued as a Celery task whose ID is the search ID.
+   If the task cannot be queued, the search is saved as failed.
+
+   :returns: ``{"task_id": ...}`` with status 202, or status 400 with a
+             message for invalid input.
+   :rtype: tuple of (flask.Response, int)
+
 
 .. py:function:: search_history()
 
+   List the current user's searches at ``GET /api/history``, newest first.
+
+   Each page holds up to 50 searches. The optional ``before`` query
+   parameter takes the ``next_cursor`` of the previous page.
+
+   :returns: ``{"searches": [...], "next_cursor": ...}``, where
+             ``next_cursor`` is None on the last page.
+   :rtype: flask.Response
+
+
 .. py:function:: task_status(task_id)
+
+   Report the state of a search at ``GET /status/<task_id>``.
+
+   A search that is still pending or in progress is checked against
+   Celery, and is saved as failed if its task failed or was revoked.
+
+   :param task_id: ID of the search.
+   :type task_id: str
+
+   :returns: The search fields and ``state``, plus ``results`` on success,
+             the progress details while running, or ``message`` on failure.
+             Status 404 if the search does not exist or belongs to another
+             user.
+   :rtype: flask.Response or tuple of (flask.Response, int)
+
 

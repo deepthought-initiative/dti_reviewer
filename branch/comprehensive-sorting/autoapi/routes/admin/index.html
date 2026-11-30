@@ -46,22 +46,60 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.admin.require_admin">
 <span class="sig-prename descclassname"><span class="pre">routes.admin.</span></span><span class="sig-name descname"><span class="pre">require_admin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.admin.require_admin" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Require a logged-in admin for every route in this blueprint.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.admin.no_cache">
 <span class="sig-prename descclassname"><span class="pre">routes.admin.</span></span><span class="sig-name descname"><span class="pre">no_cache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">response</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.admin.no_cache" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Tell the browser not to cache <em>response</em>, and return it.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.admin.users">
 <span class="sig-prename descclassname"><span class="pre">routes.admin.</span></span><span class="sig-name descname"><span class="pre">users</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.admin.users" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>List users or create a local user at <code class="docutils literal notranslate"><span class="pre">/auth/admin/users</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GET</span></code> returns every user. <code class="docutils literal notranslate"><span class="pre">POST</span></code> takes a JSON body with
+<code class="docutils literal notranslate"><span class="pre">username</span></code>, <code class="docutils literal notranslate"><span class="pre">password</span></code> and an optional boolean <code class="docutils literal notranslate"><span class="pre">is_admin</span></code>,
+and works only in local login mode.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">GET</span></code> returns <code class="docutils literal notranslate"><span class="pre">{&quot;users&quot;:</span> <span class="pre">[...]}</span></code>. <code class="docutils literal notranslate"><span class="pre">POST</span></code> returns the new
+<code class="docutils literal notranslate"><span class="pre">user_id</span></code> with status 201, status 400 for invalid input or
+OIDC mode, or status 409 if the username already exists.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response or tuple of (flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.admin.update_user">
 <span class="sig-prename descclassname"><span class="pre">routes.admin.</span></span><span class="sig-name descname"><span class="pre">update_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.admin.update_user" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Change or remove the user <em>user_id</em> at <code class="docutils literal notranslate"><span class="pre">/auth/admin/users/&lt;user_id&gt;</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PATCH</span></code> takes one of <code class="docutils literal notranslate"><span class="pre">{&quot;is_admin&quot;:</span> <span class="pre">bool}</span></code>,
+<code class="docutils literal notranslate"><span class="pre">{&quot;is_blocked&quot;:</span> <span class="pre">bool}</span></code> or <code class="docutils literal notranslate"><span class="pre">{&quot;password&quot;:</span> <span class="pre">...,</span> <span class="pre">&quot;confirm_password&quot;:</span> <span class="pre">...}</span></code>.
+Blocking and password resets replace the user’s session ID, which
+logs them out. Password resets work only for local accounts.
+<code class="docutils literal notranslate"><span class="pre">DELETE</span></code> removes a local account. An OIDC account is blocked
+instead, because the next external login would create it again.
+Admins cannot use these routes to remove their own admin access,
+block or delete themselves, or reset their own password.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>user_id</strong> (<em>int</em>) – ID of the user to change.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An empty 204 response on success, status 400 for invalid input
+or a change to the admin’s own account, or status 404 if the
+user does not exist or the action does not apply to the account.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple of (str or flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

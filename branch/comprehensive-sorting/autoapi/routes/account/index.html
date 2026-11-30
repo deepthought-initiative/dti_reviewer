@@ -46,7 +46,21 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.account.change_password">
 <span class="sig-prename descclassname"><span class="pre">routes.account.</span></span><span class="sig-name descname"><span class="pre">change_password</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.account.change_password" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Change the logged-in user’s password at <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/auth/password</span></code>.</p>
+<p>The JSON body holds <code class="docutils literal notranslate"><span class="pre">current_password</span></code>, <code class="docutils literal notranslate"><span class="pre">new_password</span></code> and
+<code class="docutils literal notranslate"><span class="pre">confirm_password</span></code>. On success the user’s session ID is replaced,
+which logs out every session of the account, including this one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>An empty 204 response on success. Status 400 for invalid input,
+a wrong current password or an external (OIDC) account, and
+status 409 if the account changed after this session logged in.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple of (str or flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

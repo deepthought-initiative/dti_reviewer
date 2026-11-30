@@ -46,22 +46,79 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="search.tasks.initialize_similarity_engine">
 <span class="sig-prename descclassname"><span class="pre">search.tasks.</span></span><span class="sig-name descname"><span class="pre">initialize_similarity_engine</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#search.tasks.initialize_similarity_engine" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Return the process-wide <cite>SimilarityEnginePapers</cite>, creating it on first use.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="search.tasks.preload_embeddings">
 <span class="sig-prename descclassname"><span class="pre">search.tasks.</span></span><span class="sig-name descname"><span class="pre">preload_embeddings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.tasks.preload_embeddings" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Fill the vector cache when a Celery worker starts.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="search.tasks.query_experts_task">
 <span class="sig-prename descclassname"><span class="pre">search.tasks.</span></span><span class="sig-name descname"><span class="pre">query_experts_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objective</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.tasks.query_experts_task" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Celery task that runs a reviewer search and saves the outcome.</p>
+<p>On success the results are saved to <em>database</em> and returned. On any
+error the search is saved as failed and the error is raised again.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>vector_id</strong> (<em>str</em>) – ID of the query vector from <code class="docutils literal notranslate"><span class="pre">/vectorize</span></code>.</p></li>
+<li><p><strong>objective</strong> (<em>str</em>) – The proposal’s objective and title.</p></li>
+<li><p><strong>title</strong> (<em>str</em>) – The proposal’s objective and title.</p></li>
+<li><p><strong>year_start</strong> (<em>int</em>) – First and last year to search, inclusive.</p></li>
+<li><p><strong>year_end</strong> (<em>int</em>) – First and last year to search, inclusive.</p></li>
+<li><p><strong>options</strong> (<em>dict</em>) – Search options, see <cite>validate_options</cite>.</p></li>
+<li><p><strong>database</strong> (<em>str</em><em>, </em><em>optional</em>) – Path of the app database. None skips saving.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>See <cite>find_reviewers</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="search.tasks.find_reviewers">
 <span class="sig-prename descclassname"><span class="pre">search.tasks.</span></span><span class="sig-name descname"><span class="pre">find_reviewers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objective</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.tasks.find_reviewers" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Run a reviewer search and report progress along the way.</p>
+<p>Scores every year from <em>year_start</em> to <em>year_end</em>, keeps the
+<code class="docutils literal notranslate"><span class="pre">options['max_papers']</span></code> best papers overall, reads their
+metadata, groups their authors into reviewers and applies the
+filters. Progress is saved to <em>database</em> and sent to Celery as
+<code class="docutils literal notranslate"><span class="pre">PROGRESS</span></code> updates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>self</strong> (<em>celery.Task</em>) – The running task, used for its ID and progress updates.</p></li>
+<li><p><strong>vector_id</strong> – See <cite>query_experts_task</cite>.</p></li>
+<li><p><strong>objective</strong> – See <cite>query_experts_task</cite>.</p></li>
+<li><p><strong>title</strong> – See <cite>query_experts_task</cite>.</p></li>
+<li><p><strong>database</strong> – See <cite>query_experts_task</cite>.</p></li>
+<li><p><strong>year_start</strong> – See <cite>query_experts_task</cite>.</p></li>
+<li><p><strong>year_end</strong> – See <cite>query_experts_task</cite>.</p></li>
+<li><p><strong>options</strong> – See <cite>query_experts_task</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">options</span></code>, <code class="docutils literal notranslate"><span class="pre">year_start</span></code>, <code class="docutils literal notranslate"><span class="pre">year_end</span></code>, <code class="docutils literal notranslate"><span class="pre">counts</span></code>
+(<code class="docutils literal notranslate"><span class="pre">papers</span></code>, <code class="docutils literal notranslate"><span class="pre">author_rows</span></code>, <code class="docutils literal notranslate"><span class="pre">with_orcid</span></code>, <code class="docutils literal notranslate"><span class="pre">people</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">authors</span></code>, the filtered reviewers as records from
+<cite>SimilarityEnginePapers.rollup</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the year range or options are invalid, or the query vector
+has expired.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

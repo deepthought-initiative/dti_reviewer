@@ -15,6 +15,20 @@ Module Contents
 
 .. py:class:: EmbeddingCache(directory, budget_bytes)
 
+   Per-year cache of paper vectors within a memory budget.
+
+   A cached year is read again when its files change size or
+   modification time. Years that do not fit in the budget are read
+   from disk on every call.
+
+   :param directory: Folder holding one subfolder of vectors per year.
+   :type directory: str or pathlib.Path
+   :param budget_bytes: Most memory the cached vectors may use. Zero turns caching off.
+   :type budget_bytes: int
+
+   :raises ValueError: If *budget_bytes* is negative.
+
+
    .. py:attribute:: directory
 
 
@@ -31,7 +45,22 @@ Module Contents
 
    .. py:method:: load(year)
 
+      Return the vectors of *year* and the parquet row of each vector.
+
+      :param year: Year to load.
+      :type year: int
+
+      :returns: * **vectors** (*scipy.sparse.csr_matrix*) -- One TF-IDF row per refereed paper.
+                * **rows** (*numpy.ndarray*) -- Parquet row index of each vector row.
+
+
 
    .. py:method:: preload(years)
+
+      Load *years* into the cache in order until the budget is full.
+
+      :param years: Years to load.
+      :type years: iterable of int
+
 
 

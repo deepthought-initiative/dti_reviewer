@@ -41,22 +41,87 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="scripts.initialize_paper_metadata.build_year">
 <span class="sig-prename descclassname"><span class="pre">scripts.initialize_paper_metadata.</span></span><span class="sig-name descname"><span class="pre">build_year</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">connection</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ads_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embeddings_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scripts.initialize_paper_metadata.build_year" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Copy one year’s paper metadata from parquet into the lookup database.</p>
+<p>Only papers that have a vector, listed in
+<code class="docutils literal notranslate"><span class="pre">refereed_row_indices.npy</span></code>, are copied. Each paper is stored as
+JSON under its parquet row index.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>connection</strong> (<em>sqlite3.Connection</em>) – Open connection to the database being built.</p></li>
+<li><p><strong>ads_dir</strong> (<em>pathlib.Path</em>) – Folder holding <code class="docutils literal notranslate"><span class="pre">year=&lt;year&gt;/data.parquet</span></code>.</p></li>
+<li><p><strong>embeddings_dir</strong> (<em>pathlib.Path</em>) – Folder holding <code class="docutils literal notranslate"><span class="pre">&lt;year&gt;/refereed_row_indices.npy</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&lt;year&gt;/tfidf_embeddings_refereed.npz</span></code>.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – Year to copy.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Number of papers copied.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the row indices are invalid or do not match the vectors or
+the parquet file, or if a source file changes during the build.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="scripts.initialize_paper_metadata.build_metadata">
 <span class="sig-prename descclassname"><span class="pre">scripts.initialize_paper_metadata.</span></span><span class="sig-name descname"><span class="pre">build_metadata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ads_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embeddings_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scripts.initialize_paper_metadata.build_metadata" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Build the paper metadata database for every year in <cite>YEARS</cite>.</p>
+<p>The database is written to a temporary file next to <em>output</em> and
+moved into place only after it passes an integrity check, so
+readers never see a partial build.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ads_dir</strong> (<em>str</em><em> or </em><em>pathlib.Path</em>) – Source folders, see <cite>build_year</cite>.</p></li>
+<li><p><strong>embeddings_dir</strong> (<em>str</em><em> or </em><em>pathlib.Path</em>) – Source folders, see <cite>build_year</cite>.</p></li>
+<li><p><strong>output</strong> (<em>str</em><em> or </em><em>pathlib.Path</em>) – Path of the finished database.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>FileExistsError</strong> – If the temporary file of another build already exists.</p></li>
+<li><p><strong>ValueError</strong> – If a year fails to build or the database fails its checks.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="scripts.initialize_paper_metadata.metadata_is_current">
 <span class="sig-prename descclassname"><span class="pre">scripts.initialize_paper_metadata.</span></span><span class="sig-name descname"><span class="pre">metadata_is_current</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ads_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embeddings_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scripts.initialize_paper_metadata.metadata_is_current" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Check whether <em>output</em> was built from the current source files.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ads_dir</strong> (<em>pathlib.Path</em>) – Source folders, see <cite>build_year</cite>.</p></li>
+<li><p><strong>embeddings_dir</strong> (<em>pathlib.Path</em>) – Source folders, see <cite>build_year</cite>.</p></li>
+<li><p><strong>output</strong> (<em>pathlib.Path</em>) – Path of the metadata database.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if <em>output</em> exists and holds a matching source signature
+for every year in <cite>YEARS</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="scripts.initialize_paper_metadata.main">
 <span class="sig-prename descclassname"><span class="pre">scripts.initialize_paper_metadata.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scripts.initialize_paper_metadata.main" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Build the metadata database unless it is already current.</p>
+<p>Reads the <code class="docutils literal notranslate"><span class="pre">ADS_UNIFIED_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">EMBEDDINGS_DIR</span></code> and
+<code class="docutils literal notranslate"><span class="pre">PAPER_METADATA_PATH</span></code> environment variables, and first removes
+files left by an interrupted build.</p>
+</dd></dl>
 
 </section>
 </section>

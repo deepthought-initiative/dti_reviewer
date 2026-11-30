@@ -57,6 +57,7 @@
 <dt class="sig sig-object py" id="routes.auth.User">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">routes.auth.</span></span><span class="sig-name descname"><span class="pre">User</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.auth.User" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">flask_login.UserMixin</span></code></p>
+<p>A logged-in user, made from a row of the <code class="docutils literal notranslate"><span class="pre">users</span></code> table.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="routes.auth.User.id">
 <span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#routes.auth.User.id" title="Link to this definition">¶</a></dt>
@@ -75,7 +76,9 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="routes.auth.User.get_id">
 <span class="sig-name descname"><span class="pre">get_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.auth.User.get_id" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Return the session ID that Flask-Login keeps in the session cookie.</p>
+<p>Replacing it in the database logs out every session of the user.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -223,7 +226,16 @@ the Flask CLI so Flask can select the app’s database.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.auth.promote_user">
 <span class="sig-prename descclassname"><span class="pre">routes.auth.</span></span><span class="sig-name descname"><span class="pre">promote_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.auth.promote_user" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Make the user <em>user_id</em> an admin with <code class="docutils literal notranslate"><span class="pre">flask</span> <span class="pre">promote-user</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>user_id</strong> (<em>int</em>) – ID of the user to promote.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>click.ClickException</strong> – If no user has this ID.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.auth.init_auth">

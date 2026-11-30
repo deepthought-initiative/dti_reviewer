@@ -51,32 +51,104 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.api.require_login">
 <span class="sig-prename descclassname"><span class="pre">routes.api.</span></span><span class="sig-name descname"><span class="pre">require_login</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.api.require_login" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Require a logged-in user for every route in this blueprint.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.api.get_query">
 <span class="sig-prename descclassname"><span class="pre">routes.api.</span></span><span class="sig-name descname"><span class="pre">get_query</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client_ip</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.api.get_query" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Read and check the <code class="docutils literal notranslate"><span class="pre">abstract</span></code> field of the JSON request body.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>client_ip</strong> (<em>str</em>) – Address of the client, used only in log messages.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>query</strong> (<em>str or None</em>) – The abstract without surrounding whitespace, or None if it is
+invalid.</p></li>
+<li><p><strong>error</strong> (<em>tuple of (flask.Response, int) or None</em>) – A 400 response that names the problem, or None if the abstract
+is valid.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.api.vectorize">
 <span class="sig-prename descclassname"><span class="pre">routes.api.</span></span><span class="sig-name descname"><span class="pre">vectorize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.api.vectorize" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Turn an abstract into a query vector at <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/vectorize</span></code>.</p>
+<p>The JSON body holds <code class="docutils literal notranslate"><span class="pre">abstract</span></code>. The vector is kept in Redis for
+one hour and is passed to <cite>search</cite> by its ID.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;vector_id&quot;:</span> <span class="pre">...}</span></code> with status 201, or status 400 if the
+abstract is missing, empty or shorter than three characters.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple of (flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.api.search">
 <span class="sig-prename descclassname"><span class="pre">routes.api.</span></span><span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.api.search" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Start a reviewer search at <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/search</span></code>.</p>
+<p>The JSON body holds <code class="docutils literal notranslate"><span class="pre">abstract</span></code>, <code class="docutils literal notranslate"><span class="pre">vector_id</span></code> (from <cite>vectorize</cite>),
+<code class="docutils literal notranslate"><span class="pre">objective</span></code>, <code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">year_start</span></code>, <code class="docutils literal notranslate"><span class="pre">year_end</span></code> and
+<code class="docutils literal notranslate"><span class="pre">options</span></code> (see <cite>validate_options</cite>). The search is saved for the
+current user and queued as a Celery task whose ID is the search ID.
+If the task cannot be queued, the search is saved as failed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;task_id&quot;:</span> <span class="pre">...}</span></code> with status 202, or status 400 with a
+message for invalid input.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple of (flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.api.search_history">
 <span class="sig-prename descclassname"><span class="pre">routes.api.</span></span><span class="sig-name descname"><span class="pre">search_history</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.api.search_history" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>List the current user’s searches at <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/history</span></code>, newest first.</p>
+<p>Each page holds up to 50 searches. The optional <code class="docutils literal notranslate"><span class="pre">before</span></code> query
+parameter takes the <code class="docutils literal notranslate"><span class="pre">next_cursor</span></code> of the previous page.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;searches&quot;:</span> <span class="pre">[...],</span> <span class="pre">&quot;next_cursor&quot;:</span> <span class="pre">...}</span></code>, where
+<code class="docutils literal notranslate"><span class="pre">next_cursor</span></code> is None on the last page.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.api.task_status">
 <span class="sig-prename descclassname"><span class="pre">routes.api.</span></span><span class="sig-name descname"><span class="pre">task_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.api.task_status" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Report the state of a search at <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/status/&lt;task_id&gt;</span></code>.</p>
+<p>A search that is still pending or in progress is checked against
+Celery, and is saved as failed if its task failed or was revoked.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>task_id</strong> (<em>str</em>) – ID of the search.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The search fields and <code class="docutils literal notranslate"><span class="pre">state</span></code>, plus <code class="docutils literal notranslate"><span class="pre">results</span></code> on success,
+the progress details while running, or <code class="docutils literal notranslate"><span class="pre">message</span></code> on failure.
+Status 404 if the search does not exist or belongs to another
+user.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response or tuple of (flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

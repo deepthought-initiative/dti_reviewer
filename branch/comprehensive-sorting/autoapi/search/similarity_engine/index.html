@@ -41,17 +41,50 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="search.similarity_engine.aligned_author_values">
 <span class="sig-prename descclassname"><span class="pre">search.similarity_engine.</span></span><span class="sig-name descname"><span class="pre">aligned_author_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">author_count</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.aligned_author_values" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Clean a per-author list such as affiliations or ORCIDs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>sequence</em><em> of </em><em>str</em><em> or </em><em>None</em>) – One value per author. <code class="docutils literal notranslate"><span class="pre">'-'</span></code> marks a missing value.</p></li>
+<li><p><strong>author_count</strong> (<em>int</em>) – Number of authors on the paper.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The stripped values, with <code class="docutils literal notranslate"><span class="pre">''</span></code> for missing ones. If <em>values</em>
+is None or its length differs from <em>author_count</em>, every value
+is <code class="docutils literal notranslate"><span class="pre">''</span></code>, because the values cannot be matched to authors.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of str</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="search.similarity_engine.blockize">
 <span class="sig-prename descclassname"><span class="pre">search.similarity_engine.</span></span><span class="sig-name descname"><span class="pre">blockize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">author</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.blockize" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Return a short name key made of the first initial and last name.</p>
+<p>For example <code class="docutils literal notranslate"><span class="pre">'Smith,</span> <span class="pre">Jane'</span></code> gives <code class="docutils literal notranslate"><span class="pre">'j.smith'</span></code> and <code class="docutils literal notranslate"><span class="pre">'Smith'</span></code>
+gives <code class="docutils literal notranslate"><span class="pre">'blank.smith'</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>author</strong> (<em>str</em>) – Name in <code class="docutils literal notranslate"><span class="pre">'Last,</span> <span class="pre">First'</span></code> form.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">search.similarity_engine.</span></span><span class="sig-name descname"><span class="pre">SimilarityEnginePapers</span></span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers" title="Link to this definition">¶</a></dt>
-<dd><dl class="py attribute">
+<dd><p>Score papers against a query and group their authors into reviewers.</p>
+<p>Paths come from the <code class="docutils literal notranslate"><span class="pre">ADS_UNIFIED_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">EMBEDDINGS_DIR</span></code>,
+<code class="docutils literal notranslate"><span class="pre">VECTORIZER_PATH</span></code> and <code class="docutils literal notranslate"><span class="pre">PAPER_METADATA_PATH</span></code> environment
+variables. <code class="docutils literal notranslate"><span class="pre">VECTOR_CACHE_MB</span></code> sets the vector cache budget; the
+default 0 turns the cache off.</p>
+<dl class="py attribute">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers.ads_unified_dir">
 <span class="sig-name descname"><span class="pre">ads_unified_dir</span></span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers.ads_unified_dir" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -79,32 +112,115 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers.read_matched_paper_records">
 <span class="sig-name descname"><span class="pre">read_matched_paper_records</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">row_indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_records_read</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers.read_matched_paper_records" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Read the metadata of the given papers from one year.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>year</strong> (<em>int</em>) – Year of the papers.</p></li>
+<li><p><strong>row_indices</strong> (<em>array-like</em><em> of </em><em>int</em>) – Parquet row indices of the papers.</p></li>
+<li><p><strong>on_records_read</strong> (<em>callable</em><em>, </em><em>optional</em>) – Called with the number of records read after each batch.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per entry of <em>row_indices</em>, in the same order, with the
+<code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">bibcode</span></code>, <code class="docutils literal notranslate"><span class="pre">author</span></code>, <code class="docutils literal notranslate"><span class="pre">orcid_user</span></code> and <code class="docutils literal notranslate"><span class="pre">aff</span></code>
+columns.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers.load_year_embeddings">
 <span class="sig-name descname"><span class="pre">load_year_embeddings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">year</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers.load_year_embeddings" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Return the vectors and row indices of <em>year</em>, see <cite>EmbeddingCache.load</cite>.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers.vectorize">
 <span class="sig-name descname"><span class="pre">vectorize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers.vectorize" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Turn <em>text</em> into a one-row TF-IDF query vector.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers.score_papers_for_year">
 <span class="sig-name descname"><span class="pre">score_papers_for_year</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query_vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers.score_papers_for_year" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Find the papers from <em>year</em> most similar to the query.</p>
+<p>Takes the <cite>MAX_PAPERS</cite> best matches by cosine similarity, then
+drops papers at 0.92 or above, which are treated as copies of the
+query, and papers below <code class="docutils literal notranslate"><span class="pre">options['min_similarity']</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>query_vector</strong> (<em>scipy.sparse.csr_matrix</em>) – One-row query vector from <cite>vectorize</cite>.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – Year to score.</p></li>
+<li><p><strong>options</strong> (<em>dict</em>) – Validated search options, see <cite>validate_options</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>hits</strong> (<em>list of tuple</em>) – <code class="docutils literal notranslate"><span class="pre">(year,</span> <span class="pre">row_index,</span> <span class="pre">similarity)</span></code> for each kept paper, best
+match first.</p></li>
+<li><p><strong>paper_count</strong> (<em>int</em>) – Number of papers scored in this year.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers.attach_records">
 <span class="sig-name descname"><span class="pre">attach_records</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hits</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objective</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_records_read</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers.attach_records" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Add paper metadata to <em>hits</em> and expand them to one row per author.</p>
+<p>Each author gets a <code class="docutils literal notranslate"><span class="pre">reviewer_key</span></code> that groups the same person
+across papers: <code class="docutils literal notranslate"><span class="pre">orcid:&lt;id&gt;</span></code> when the paper lists an ORCID,
+otherwise <code class="docutils literal notranslate"><span class="pre">name:&lt;name&gt;</span></code> with case and spacing normalized. Authors
+with neither get a unique <code class="docutils literal notranslate"><span class="pre">entry:</span></code> key, and their name is shown
+as <code class="docutils literal notranslate"><span class="pre">'Not</span> <span class="pre">listed'</span></code>. Papers with no authors are skipped.
+<code class="docutils literal notranslate"><span class="pre">paper_rank</span></code> is the paper’s rank by similarity among all hits,
+1 being the best.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hits</strong> (<em>list</em><em> of </em><em>tuple</em>) – <code class="docutils literal notranslate"><span class="pre">(year,</span> <span class="pre">row_index,</span> <span class="pre">similarity)</span></code> for each paper.</p></li>
+<li><p><strong>objective</strong> (<em>str</em>) – Stored on every row.</p></li>
+<li><p><strong>on_records_read</strong> (<em>callable</em><em>, </em><em>optional</em>) – Progress callback, see <cite>read_matched_paper_records</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per author per paper. <code class="docutils literal notranslate"><span class="pre">attrs['papers']</span></code> holds the
+number of papers and <code class="docutils literal notranslate"><span class="pre">attrs['author_rows']</span></code> the number of
+rows.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="search.similarity_engine.SimilarityEnginePapers.rollup">
 <span class="sig-name descname"><span class="pre">rollup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#search.similarity_engine.SimilarityEnginePapers.rollup" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Combine author rows into one row per reviewer and rank them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>rows</strong> (<em>pandas.DataFrame</em>) – Output of <cite>attach_records</cite>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per reviewer, sorted by <code class="docutils literal notranslate"><span class="pre">average_similarity</span></code>, highest
+first. <code class="docutils literal notranslate"><span class="pre">n_papers</span></code> counts distinct papers, <code class="docutils literal notranslate"><span class="pre">position_score</span></code>
+sums <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">paper_rank</span></code> over them, and <code class="docutils literal notranslate"><span class="pre">combined_rank</span></code> adds
+the ranks by average similarity and by position score.
+<code class="docutils literal notranslate"><span class="pre">papers</span></code> lists the reviewer’s papers, best match first. The
+name, ORCID and affiliation come from the reviewer’s first row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 

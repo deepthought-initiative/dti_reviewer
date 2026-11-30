@@ -24,6 +24,9 @@ Module Contents
    Bases: :py:obj:`flask_login.UserMixin`
 
 
+   A logged-in user, made from a row of the ``users`` table.
+
+
    .. py:attribute:: id
 
 
@@ -34,6 +37,11 @@ Module Contents
 
 
    .. py:method:: get_id()
+
+      Return the session ID that Flask-Login keeps in the session cookie.
+
+      Replacing it in the database logs out every session of the user.
+
 
 
 .. py:function:: load_user(user_id)
@@ -145,6 +153,14 @@ Module Contents
 
 
 .. py:function:: promote_user(user_id)
+
+   Make the user *user_id* an admin with ``flask promote-user``.
+
+   :param user_id: ID of the user to promote.
+   :type user_id: int
+
+   :raises click.ClickException: If no user has this ID.
+
 
 .. py:function:: init_auth(app)
 

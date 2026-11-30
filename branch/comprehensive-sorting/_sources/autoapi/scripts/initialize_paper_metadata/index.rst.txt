@@ -11,9 +11,70 @@ Module Contents
 
 .. py:function:: build_year(connection, ads_dir, embeddings_dir, year)
 
+   Copy one year's paper metadata from parquet into the lookup database.
+
+   Only papers that have a vector, listed in
+   ``refereed_row_indices.npy``, are copied. Each paper is stored as
+   JSON under its parquet row index.
+
+   :param connection: Open connection to the database being built.
+   :type connection: sqlite3.Connection
+   :param ads_dir: Folder holding ``year=<year>/data.parquet``.
+   :type ads_dir: pathlib.Path
+   :param embeddings_dir: Folder holding ``<year>/refereed_row_indices.npy`` and
+                          ``<year>/tfidf_embeddings_refereed.npz``.
+   :type embeddings_dir: pathlib.Path
+   :param year: Year to copy.
+   :type year: int
+
+   :returns: Number of papers copied.
+   :rtype: int
+
+   :raises ValueError: If the row indices are invalid or do not match the vectors or
+       the parquet file, or if a source file changes during the build.
+
+
 .. py:function:: build_metadata(ads_dir, embeddings_dir, output)
+
+   Build the paper metadata database for every year in `YEARS`.
+
+   The database is written to a temporary file next to *output* and
+   moved into place only after it passes an integrity check, so
+   readers never see a partial build.
+
+   :param ads_dir: Source folders, see `build_year`.
+   :type ads_dir: str or pathlib.Path
+   :param embeddings_dir: Source folders, see `build_year`.
+   :type embeddings_dir: str or pathlib.Path
+   :param output: Path of the finished database.
+   :type output: str or pathlib.Path
+
+   :raises FileExistsError: If the temporary file of another build already exists.
+   :raises ValueError: If a year fails to build or the database fails its checks.
+
 
 .. py:function:: metadata_is_current(ads_dir, embeddings_dir, output)
 
+   Check whether *output* was built from the current source files.
+
+   :param ads_dir: Source folders, see `build_year`.
+   :type ads_dir: pathlib.Path
+   :param embeddings_dir: Source folders, see `build_year`.
+   :type embeddings_dir: pathlib.Path
+   :param output: Path of the metadata database.
+   :type output: pathlib.Path
+
+   :returns: True if *output* exists and holds a matching source signature
+             for every year in `YEARS`.
+   :rtype: bool
+
+
 .. py:function:: main()
+
+   Build the metadata database unless it is already current.
+
+   Reads the ``ADS_UNIFIED_DIR``, ``EMBEDDINGS_DIR`` and
+   ``PAPER_METADATA_PATH`` environment variables, and first removes
+   files left by an interrupted build.
+
 

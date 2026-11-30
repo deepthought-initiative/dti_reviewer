@@ -41,7 +41,22 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="storage.search_history.save_search_state">
 <span class="sig-prename descclassname"><span class="pre">storage.search_history.</span></span><span class="sig-name descname"><span class="pre">save_search_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">search_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">results</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#storage.search_history.save_search_state" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Save the state of a search to the app database.</p>
+<p>Overwrites the <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">progress</span></code>, <code class="docutils literal notranslate"><span class="pre">results</span></code> and <code class="docutils literal notranslate"><span class="pre">error</span></code>
+columns, so any of them not passed is cleared.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>database</strong> (<em>str</em><em> or </em><em>None</em>) – Path of the app database. None does nothing.</p></li>
+<li><p><strong>search_id</strong> (<em>str</em>) – ID of the search.</p></li>
+<li><p><strong>state</strong> (<em>{'PENDING'</em><em>, </em><em>'PROGRESS'</em><em>, </em><em>'SUCCESS'</em><em>, </em><em>'FAILURE'}</em>) – New state.</p></li>
+<li><p><strong>progress</strong> (<em>dict</em><em>, </em><em>optional</em>) – Saved as JSON.</p></li>
+<li><p><strong>results</strong> (<em>dict</em><em>, </em><em>optional</em>) – Saved as JSON.</p></li>
+<li><p><strong>error</strong> (<em>str</em><em>, </em><em>optional</em>) – Message shown to the user.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

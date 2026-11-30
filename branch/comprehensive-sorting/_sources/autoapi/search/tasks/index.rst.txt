@@ -17,9 +17,67 @@ Module Contents
 
 .. py:function:: initialize_similarity_engine()
 
+   Return the process-wide `SimilarityEnginePapers`, creating it on first use.
+
+
 .. py:function:: preload_embeddings(**kwargs)
+
+   Fill the vector cache when a Celery worker starts.
+
 
 .. py:function:: query_experts_task(self, vector_id, objective, title, year_start, year_end, options, database=None)
 
+   Celery task that runs a reviewer search and saves the outcome.
+
+   On success the results are saved to *database* and returned. On any
+   error the search is saved as failed and the error is raised again.
+
+   :param vector_id: ID of the query vector from ``/vectorize``.
+   :type vector_id: str
+   :param objective: The proposal's objective and title.
+   :type objective: str
+   :param title: The proposal's objective and title.
+   :type title: str
+   :param year_start: First and last year to search, inclusive.
+   :type year_start: int
+   :param year_end: First and last year to search, inclusive.
+   :type year_end: int
+   :param options: Search options, see `validate_options`.
+   :type options: dict
+   :param database: Path of the app database. None skips saving.
+   :type database: str, optional
+
+   :returns: See `find_reviewers`.
+   :rtype: dict
+
+
 .. py:function:: find_reviewers(self, vector_id, objective, title, database, year_start, year_end, options)
+
+   Run a reviewer search and report progress along the way.
+
+   Scores every year from *year_start* to *year_end*, keeps the
+   ``options['max_papers']`` best papers overall, reads their
+   metadata, groups their authors into reviewers and applies the
+   filters. Progress is saved to *database* and sent to Celery as
+   ``PROGRESS`` updates.
+
+   :param self: The running task, used for its ID and progress updates.
+   :type self: celery.Task
+   :param vector_id: See `query_experts_task`.
+   :param objective: See `query_experts_task`.
+   :param title: See `query_experts_task`.
+   :param database: See `query_experts_task`.
+   :param year_start: See `query_experts_task`.
+   :param year_end: See `query_experts_task`.
+   :param options: See `query_experts_task`.
+
+   :returns: ``options``, ``year_start``, ``year_end``, ``counts``
+             (``papers``, ``author_rows``, ``with_orcid``, ``people``) and
+             ``authors``, the filtered reviewers as records from
+             `SimilarityEnginePapers.rollup`.
+   :rtype: dict
+
+   :raises ValueError: If the year range or options are invalid, or the query vector
+       has expired.
+
 

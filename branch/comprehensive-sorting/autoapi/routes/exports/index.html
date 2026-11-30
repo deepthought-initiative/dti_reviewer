@@ -61,17 +61,61 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.exports.protect_exports">
 <span class="sig-prename descclassname"><span class="pre">routes.exports.</span></span><span class="sig-name descname"><span class="pre">protect_exports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.exports.protect_exports" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Require a logged-in user and a valid CSRF token for every export.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.exports.export_reviewers">
 <span class="sig-prename descclassname"><span class="pre">routes.exports.</span></span><span class="sig-name descname"><span class="pre">export_reviewers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">search_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.exports.export_reviewers" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Download chosen reviewers of a finished search.</p>
+<p>Handles <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/exports/&lt;search_id&gt;</span></code>. The JSON body holds
+<code class="docutils literal notranslate"><span class="pre">format</span></code> (a key of <cite>FORMATS</cite>), <code class="docutils literal notranslate"><span class="pre">columns</span></code> (names from <cite>FIELDS</cite>),
+<code class="docutils literal notranslate"><span class="pre">rows</span></code> (indices into the search’s <code class="docutils literal notranslate"><span class="pre">authors</span></code> list) and <code class="docutils literal notranslate"><span class="pre">k</span></code>.
+The <code class="docutils literal notranslate"><span class="pre">top_k_similarity</span></code> column is the average similarity of the
+reviewer’s <em>k</em> best papers, exported as
+<code class="docutils literal notranslate"><span class="pre">top_&lt;k&gt;_average_similarity</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>search_id</strong> (<em>str</em>) – ID of a search owned by the current user.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The file as an attachment named <code class="docutils literal notranslate"><span class="pre">reviewers.&lt;format&gt;</span></code>.
+Status 400 for an invalid selection, 404 if the search is not
+found, 409 if it has not finished, 413 if the request is over
+4 MB, or 500 if the file cannot be written.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response or tuple of (flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="routes.exports.serialize_export">
 <span class="sig-prename descclassname"><span class="pre">routes.exports.</span></span><span class="sig-name descname"><span class="pre">serialize_export</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.exports.serialize_export" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>Write <em>frame</em> to bytes in the file format <em>kind</em>.</p>
+<p>CSV text cells that start with <code class="docutils literal notranslate"><span class="pre">=</span></code>, <code class="docutils literal notranslate"><span class="pre">+</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code> or <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> get a
+leading <code class="docutils literal notranslate"><span class="pre">'</span></code> so spreadsheet apps do not run them as formulas.
+XLSX cells are stored as explicit strings for the same reason.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>frame</strong> (<em>pandas.DataFrame</em>) – The rows and columns to export.</p></li>
+<li><p><strong>kind</strong> (<em>{'csv'</em><em>, </em><em>'xlsx'</em><em>, </em><em>'parquet'</em><em>, </em><em>'h5'</em><em>, </em><em>'json'}</em>) – The file format.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The file content. CSV starts with a UTF-8 byte order mark so
+Excel reads it as UTF-8.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bytes</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If an XLSX cell would hold more than 32767 characters.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 </section>

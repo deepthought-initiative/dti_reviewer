@@ -27,7 +27,55 @@ Module Contents
 
 .. py:function:: is_valid_year_range(year_start, year_end)
 
+   Check that both years are whole numbers, in range and in order.
+
+   Booleans are rejected even though Python treats them as integers.
+
+   :returns: True if ``FIRST_YEAR <= year_start <= year_end <= LAST_YEAR``.
+   :rtype: bool
+
+
 .. py:function:: source_signature(ads_dir, embeddings_dir, year)
 
+   Describe one year's source files so that changes can be detected.
+
+   :param ads_dir: Folders holding the parquet files and the vectors.
+   :type ads_dir: str or pathlib.Path
+   :param embeddings_dir: Folders holding the parquet files and the vectors.
+   :type embeddings_dir: str or pathlib.Path
+   :param year: Year to describe.
+   :type year: int
+
+   :returns: JSON holding `METADATA_COLUMNS` and the size and modification
+             time of each source file.
+   :rtype: str
+
+
 .. py:function:: read_paper_metadata(database, ads_dir, embeddings_dir, year, row_indices, on_records_read=None)
+
+   Read paper records from the metadata database.
+
+   :param database: Path of the database built by ``initialize_paper_metadata``.
+                    It is opened read-only.
+   :type database: str or pathlib.Path
+   :param ads_dir: Source folders, used to check that the database is current.
+   :type ads_dir: str or pathlib.Path
+   :param embeddings_dir: Source folders, used to check that the database is current.
+   :type embeddings_dir: str or pathlib.Path
+   :param year: Year of the papers.
+   :type year: int
+   :param row_indices: Parquet row indices to read. Repeats are allowed.
+   :type row_indices: iterable of int
+   :param on_records_read: Called with the number of records read after each batch of up
+                           to 500.
+   :type on_records_read: callable, optional
+
+   :returns: One row per entry of *row_indices*, in the same order, with the
+             `METADATA_COLUMNS`.
+   :rtype: pandas.DataFrame
+
+   :raises ValueError: If the database was built from other source files or is
+       missing a requested row. Rebuild it with
+       ``initialize_paper_metadata``.
+
 

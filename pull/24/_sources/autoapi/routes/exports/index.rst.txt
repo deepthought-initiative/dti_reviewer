@@ -1,0 +1,67 @@
+routes.exports
+==============
+
+.. py:module:: routes.exports
+
+
+
+
+
+
+Module Contents
+---------------
+
+.. py:data:: exports_bp
+
+.. py:data:: logger
+
+.. py:data:: FIELDS
+
+.. py:data:: FORMATS
+
+.. py:function:: protect_exports()
+
+   Require a logged-in user and a valid CSRF token for every export.
+
+
+.. py:function:: export_reviewers(search_id)
+
+   Download chosen reviewers of a finished search.
+
+   Handles ``POST /api/exports/<search_id>``. The JSON body holds
+   ``format`` (a key of `FORMATS`), ``columns`` (names from `FIELDS`),
+   ``rows`` (indices into the search's ``authors`` list) and ``k``.
+   The ``top_k_similarity`` column is the average similarity of the
+   reviewer's *k* best papers, exported as
+   ``top_<k>_average_similarity``.
+
+   :param search_id: ID of a search owned by the current user.
+   :type search_id: str
+
+   :returns: The file as an attachment named ``reviewers.<format>``.
+             Status 400 for an invalid selection, 404 if the search is not
+             found, 409 if it has not finished, 413 if the request is over
+             4 MB, or 500 if the file cannot be written.
+   :rtype: flask.Response or tuple of (flask.Response, int)
+
+
+.. py:function:: serialize_export(frame, kind)
+
+   Write *frame* to bytes in the file format *kind*.
+
+   CSV text cells that start with ``=``, ``+``, ``-`` or ``@`` get a
+   leading ``'`` so spreadsheet apps do not run them as formulas.
+   XLSX cells are stored as explicit strings for the same reason.
+
+   :param frame: The rows and columns to export.
+   :type frame: pandas.DataFrame
+   :param kind: The file format.
+   :type kind: {'csv', 'xlsx', 'parquet', 'h5', 'json'}
+
+   :returns: The file content. CSV starts with a UTF-8 byte order mark so
+             Excel reads it as UTF-8.
+   :rtype: bytes
+
+   :raises ValueError: If an XLSX cell would hold more than 32767 characters.
+
+

@@ -1,0 +1,56 @@
+search.options
+==============
+
+.. py:module:: search.options
+
+
+
+
+
+
+Module Contents
+---------------
+
+.. py:data:: MAX_PAPERS
+   :value: 10000
+
+
+.. py:function:: validate_options(options)
+
+   Check the search options sent by the client.
+
+   :param options: Must have exactly these keys: ``min_similarity`` (at least 0
+                   and below 0.92, the near-duplicate cutoff), ``max_papers`` and
+                   ``min_papers`` (whole numbers from 1 to `MAX_PAPERS`, with
+                   ``min_papers`` at most ``max_papers``), ``orcid`` (``'any'``,
+                   ``'present'`` or ``'missing'``), ``affiliation_mode``
+                   (``'any'``, ``'contains'``, ``'excludes'``, ``'present'`` or
+                   ``'missing'``) and ``affiliation_text`` (at most 300
+                   characters, required for ``'contains'`` and ``'excludes'``).
+   :type options: dict
+
+   :returns: A copy of *options* with ``affiliation_text`` stripped of
+             surrounding whitespace.
+   :rtype: dict
+
+   :raises ValueError: If an option is missing or invalid. The message is shown to
+       the user.
+
+
+.. py:function:: filter_reviewers(authors, options)
+
+   Keep the reviewers that pass the user's filters.
+
+   :param authors: One row per reviewer, as returned by
+                   `SimilarityEnginePapers.rollup`. Reads the ``n_papers``,
+                   ``orcid`` and ``affiliation`` columns.
+   :type authors: pandas.DataFrame
+   :param options: Validated search options, see `validate_options`. Affiliation
+                   text matches without regard to case.
+   :type options: dict
+
+   :returns: The rows of *authors* that pass every filter, in their
+             original order.
+   :rtype: pandas.DataFrame
+
+

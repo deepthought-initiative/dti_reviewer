@@ -1,0 +1,29 @@
+routes.account
+==============
+
+.. py:module:: routes.account
+
+
+
+
+
+
+Module Contents
+---------------
+
+.. py:data:: account_bp
+
+.. py:function:: change_password()
+
+   Change the logged-in user's password at ``POST /auth/password``.
+
+   The JSON body holds ``current_password``, ``new_password`` and
+   ``confirm_password``. On success the user's session ID is replaced,
+   which logs out every session of the account, including this one.
+
+   :returns: An empty 204 response on success. Status 400 for invalid input,
+             a wrong current password or an external (OIDC) account, and
+             status 409 if the account changed after this session logged in.
+   :rtype: tuple of (str or flask.Response, int)
+
+

@@ -1,0 +1,66 @@
+routes.panel_presets
+====================
+
+.. py:module:: routes.panel_presets
+
+
+
+
+
+
+Module Contents
+---------------
+
+.. py:data:: panel_presets_bp
+
+.. py:data:: PRESET_COLUMNS
+   :value: 'id, name, keywords, source_field, created_at, updated_at'
+
+
+.. py:function:: protect_presets()
+
+   Require a logged-in user, and a valid CSRF token for changes.
+
+
+.. py:function:: list_presets()
+
+   List the current user's panel presets at ``GET /api/panel-presets``.
+
+   :returns: ``{"presets": [...]}``, sorted by name without regard to case.
+   :rtype: flask.Response
+
+
+.. py:function:: delete_preset(preset_id)
+
+   Delete one of the current user's panel presets.
+
+   Handles ``DELETE /api/panel-presets/<preset_id>``.
+
+   :param preset_id: ID of the preset.
+   :type preset_id: int
+
+   :returns: An empty 204 response, or status 404 if the user has no such
+             preset.
+   :rtype: tuple of (str or flask.Response, int)
+
+
+.. py:function:: save_preset(preset_id=None)
+
+   Create or replace one of the current user's panel presets.
+
+   Handles ``POST /api/panel-presets`` and
+   ``PUT /api/panel-presets/<preset_id>``. The JSON body holds
+   ``name`` (1 to 120 characters), ``keywords`` (3 to 20,000
+   characters) and an optional ``source_field`` (1 to 200
+   characters). Text is saved without surrounding whitespace.
+
+   :param preset_id: ID of the preset to replace. None creates a new preset.
+   :type preset_id: int, optional
+
+   :returns: ``{"preset": {...}}`` with status 201 when created or 200 when
+             replaced. Status 400 for invalid input, 404 if the preset is
+             not found, or 409 if the user already has a preset with this
+             name.
+   :rtype: tuple of (flask.Response, int)
+
+

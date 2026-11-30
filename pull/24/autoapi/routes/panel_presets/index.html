@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>routes.panel_presets &#8212; dti_reviewer  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="storage" href="../../storage/index.html" />
+    <link rel="prev" title="routes.exports" href="../exports/index.html" />
+   
+  <link rel="stylesheet" href="../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="module-routes.panel_presets">
+<span id="routes-panel-presets"></span><h1>routes.panel_presets<a class="headerlink" href="#module-routes.panel_presets" title="Link to this heading">¶</a></h1>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="routes.panel_presets.panel_presets_bp">
+<span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">panel_presets_bp</span></span><a class="headerlink" href="#routes.panel_presets.panel_presets_bp" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="routes.panel_presets.PRESET_COLUMNS">
+<span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">PRESET_COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'id,</span> <span class="pre">name,</span> <span class="pre">keywords,</span> <span class="pre">source_field,</span> <span class="pre">created_at,</span> <span class="pre">updated_at'</span></span><a class="headerlink" href="#routes.panel_presets.PRESET_COLUMNS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="routes.panel_presets.protect_presets">
+<span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">protect_presets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.protect_presets" title="Link to this definition">¶</a></dt>
+<dd><p>Require a logged-in user, and a valid CSRF token for changes.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="routes.panel_presets.list_presets">
+<span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">list_presets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.list_presets" title="Link to this definition">¶</a></dt>
+<dd><p>List the current user’s panel presets at <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/panel-presets</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;presets&quot;:</span> <span class="pre">[...]}</span></code>, sorted by name without regard to case.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="routes.panel_presets.delete_preset">
+<span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">delete_preset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">preset_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.delete_preset" title="Link to this definition">¶</a></dt>
+<dd><p>Delete one of the current user’s panel presets.</p>
+<p>Handles <code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/api/panel-presets/&lt;preset_id&gt;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>preset_id</strong> (<em>int</em>) – ID of the preset.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An empty 204 response, or status 404 if the user has no such
+preset.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple of (str or flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="routes.panel_presets.save_preset">
+<span class="sig-prename descclassname"><span class="pre">routes.panel_presets.</span></span><span class="sig-name descname"><span class="pre">save_preset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">preset_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#routes.panel_presets.save_preset" title="Link to this definition">¶</a></dt>
+<dd><p>Create or replace one of the current user’s panel presets.</p>
+<p>Handles <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/panel-presets</span></code> and
+<code class="docutils literal notranslate"><span class="pre">PUT</span> <span class="pre">/api/panel-presets/&lt;preset_id&gt;</span></code>. The JSON body holds
+<code class="docutils literal notranslate"><span class="pre">name</span></code> (1 to 120 characters), <code class="docutils literal notranslate"><span class="pre">keywords</span></code> (3 to 20,000
+characters) and an optional <code class="docutils literal notranslate"><span class="pre">source_field</span></code> (1 to 200
+characters). Text is saved without surrounding whitespace.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>preset_id</strong> (<em>int</em><em>, </em><em>optional</em>) – ID of the preset to replace. None creates a new preset.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">{&quot;preset&quot;:</span> <span class="pre">{...}}</span></code> with status 201 when created or 200 when
+replaced. Status 400 for invalid input, 404 if the preset is
+not found, or 409 if the user already has a preset with this
+name.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple of (flask.Response, int)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../index.html">dti_reviewer</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../app/index.html">app</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../search/index.html">search</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">routes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../storage/index.html">storage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../scripts/index.html">scripts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../celery_app/index.html">celery_app</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../index.html">API Reference</a><ul>
+  <li><a href="../index.html">routes</a><ul>
+      <li>Previous: <a href="../exports/index.html" title="previous chapter">routes.exports</a></li>
+      <li>Next: <a href="../../storage/index.html" title="next chapter">storage</a></li>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="../../../_sources/autoapi/routes/panel_presets/index.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

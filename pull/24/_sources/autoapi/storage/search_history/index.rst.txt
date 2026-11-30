@@ -1,0 +1,32 @@
+storage.search_history
+======================
+
+.. py:module:: storage.search_history
+
+
+
+
+Module Contents
+---------------
+
+.. py:function:: save_search_state(database, search_id, state, *, progress=None, results=None, error=None)
+
+   Save the state of a search to the app database.
+
+   Overwrites the ``state``, ``progress``, ``results`` and ``error``
+   columns, so any of them not passed is cleared.
+
+   :param database: Path of the app database. None does nothing.
+   :type database: str or None
+   :param search_id: ID of the search.
+   :type search_id: str
+   :param state: New state.
+   :type state: {'PENDING', 'PROGRESS', 'SUCCESS', 'FAILURE'}
+   :param progress: Saved as JSON.
+   :type progress: dict, optional
+   :param results: Saved as JSON.
+   :type results: dict, optional
+   :param error: Message shown to the user.
+   :type error: str, optional
+
+

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>How matching works &#8212; dti_reviewer  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Deployment" href="deployment.html" />
+    <link rel="prev" title="Using the app" href="usage.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="how-matching-works">
+<h1>How matching works<a class="headerlink" href="#how-matching-works" title="Link to this heading">¶</a></h1>
+<section id="components">
+<h2>Components<a class="headerlink" href="#components" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Frontend</strong>: the React web app, served by nginx.</p></li>
+<li><p><strong>API</strong>: the Flask web server, which handles logins, searches and exports.
+User accounts and saved searches are kept in SQLite.</p></li>
+<li><p><strong>Worker</strong>: a Celery worker, which runs searches in the background.</p></li>
+<li><p><strong>Redis</strong>: passes tasks to the worker and keeps query vectors for one hour.</p></li>
+</ul>
+</section>
+<section id="search-steps">
+<h2>Search steps<a class="headerlink" href="#search-steps" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Vectorize.</strong> The abstract becomes a TF-IDF vector: a weight for each
+word, where words rare across all papers weigh more.</p></li>
+<li><p><strong>Score.</strong> Every refereed paper in the chosen years is compared with the
+query by cosine similarity, from 0 (no shared words) to 1 (same words).
+Papers at 0.92 or above are treated as copies of the query and dropped.</p></li>
+<li><p><strong>Keep the best papers.</strong> The most similar papers across all years are
+kept, up to <strong>Maximum matched papers</strong>.</p></li>
+<li><p><strong>Group authors.</strong> Each author of a kept paper is matched to a person:
+by ORCID when the paper lists one, otherwise by name, ignoring case and
+spacing.</p></li>
+<li><p><strong>Rank.</strong> People are sorted by the average similarity of each person’s
+matched papers, and the search options then filter the list.</p></li>
+</ol>
+</section>
+<section id="limits">
+<h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Matching by name can merge two people with the same name, or split one
+person who publishes under different spellings. ORCIDs avoid both.</p></li>
+<li><p>TF-IDF matches words, not meaning. Papers describing the same idea in
+different words score low.</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">dti_reviewer</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Using the app</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">How matching works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Deployment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">HTTP API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">Python reference</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="usage.html" title="previous chapter">Using the app</a></li>
+      <li>Next: <a href="deployment.html" title="next chapter">Deployment</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/architecture.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

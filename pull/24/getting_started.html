@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Getting started &#8212; dti_reviewer  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Using the app" href="usage.html" />
+    <link rel="prev" title="DTI Reviewer" href="index.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="getting-started">
+<h1>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h1>
+<p>DTI Reviewer runs as a set of Docker containers: the web app, the API, a
+background worker and Redis.</p>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Docker with Docker Compose.</p></li>
+<li><p>The paper data:</p>
+<ul>
+<li><p>NASA ADS records as one parquet file per year
+(<code class="docutils literal notranslate"><span class="pre">year=&lt;year&gt;/data.parquet</span></code>).</p></li>
+<li><p>TF-IDF vectors of the refereed papers, one folder per year.</p></li>
+<li><p>The fitted TF-IDF vectorizer (a <code class="docutils literal notranslate"><span class="pre">.joblib</span></code> file).</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="run">
+<h2>Run<a class="headerlink" href="#run" title="Link to this heading">¶</a></h2>
+<ol class="arabic">
+<li><p>Clone the repository:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/deepthought-initiative/dti_reviewer.git
+<span class="nb">cd</span><span class="w"> </span>dti_reviewer/dti_reviewer
+</pre></div>
+</div>
+</li>
+<li><p>Point the app at the data and set a secret key:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">SECRET_KEY</span><span class="o">=</span>&lt;a<span class="w"> </span>long<span class="w"> </span>random<span class="w"> </span>string&gt;
+<span class="nb">export</span><span class="w"> </span><span class="nv">ADS_UNIFIED_DIR</span><span class="o">=</span>/path/to/ads/parquet
+<span class="nb">export</span><span class="w"> </span><span class="nv">EMBEDDINGS_DIR</span><span class="o">=</span>/path/to/embeddings
+<span class="nb">export</span><span class="w"> </span><span class="nv">VECTORIZER_PATH</span><span class="o">=</span>/path/to/tfidf_vectorizer.joblib
+</pre></div>
+</div>
+</li>
+<li><p>Start everything:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>--build
+</pre></div>
+</div>
+<p>On the first start, the <code class="docutils literal notranslate"><span class="pre">metadata</span></code> service builds a lookup database of
+paper records. The worker starts when the metadata build finishes.</p>
+</li>
+<li><p>Create the first user, as an admin:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>backend<span class="w"> </span>conda<span class="w"> </span>run<span class="w"> </span>-n<span class="w"> </span>dti_reviewer<span class="w"> </span>flask<span class="w"> </span>create-user<span class="w"> </span>&lt;name&gt;<span class="w"> </span>--admin
+</pre></div>
+</div>
+</li>
+<li><p>Open <a class="reference external" href="http://localhost">http://localhost</a> and log in.</p></li>
+</ol>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">dti_reviewer</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Using the app</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">How matching works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deployment.html">Deployment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">HTTP API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">Python reference</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="index.html" title="previous chapter">DTI Reviewer</a></li>
+      <li>Next: <a href="usage.html" title="next chapter">Using the app</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/getting_started.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

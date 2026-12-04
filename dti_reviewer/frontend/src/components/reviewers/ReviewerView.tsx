@@ -22,7 +22,7 @@ export function ReviewerControls({ table, searchId, k, onKChange }: { table: Tab
         </div>
         <p className="explorer-help">Reviewers must match every active filter. Scores and ranks stay unchanged.</p>
         <div className="filter-field-label">Column<Select label="Column to filter" value={field} onValueChange={setField}
-          options={columns.map((column) => ({ value: column.id, label: `${String(column.columnDef.header)}${column.getIsFiltered() ? " (filtered)" : ""}` }))} />
+          options={columns.filter((column) => column.getCanFilter()).map((column) => ({ value: column.id, label: `${String(column.columnDef.header)}${column.getIsFiltered() ? " (filtered)" : ""}` }))} />
         </div>
         <FilterEditor key={field} column={table.getColumn(field)!} />
         {filters.length > 0 && <div className="active-filter-list"><h4>Active filters</h4>

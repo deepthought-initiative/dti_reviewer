@@ -8,20 +8,11 @@ import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import SearchOptions, { defaultSearchOptions } from "@/components/SearchOptions"
 import PanelFields from "@/components/PanelFields"
+import { fillExampleOnTab } from "@/lib/utils"
 import "../reviewer.css"
 
 const FIRST_YEAR = 2004
 const LAST_YEAR = 2024
-
-const fillExampleOnTab = (
-    event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-    setValue: (value: string) => void,
-) => {
-    if (event.key === "Tab" && !event.shiftKey && !event.altKey && !event.ctrlKey
-        && !event.metaKey && !event.currentTarget.value) {
-        setValue(event.currentTarget.placeholder)
-    }
-}
 
 const FormPage = ({ panel = false }: { panel?: boolean }) => {
     const navigate = useNavigate()
@@ -50,7 +41,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
         event.preventDefault()
         const query = panel ? {
             objective,
-            title: `Panel builder: ${objective}`,
+            title: `Panel search: ${objective}`,
             abstract,
         } : { objective, title, abstract }
         if (loading || savingPreset || !query.objective.trim() || !query.title.trim() || !query.abstract?.trim()) return
@@ -99,7 +90,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
     return (
         <main className="reviewer-page">
             <header className="reviewer-heading">
-                <h1>{panel ? "Panel Builder" : "Advanced Search"}</h1>
+                <h1>{panel ? "Panel Search" : "Advanced Search"}</h1>
                 <p>
                     {panel
                         ? "Choose a research field or use your own keywords to find potential panel members."

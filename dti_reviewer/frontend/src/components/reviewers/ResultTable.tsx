@@ -1,5 +1,5 @@
 import * as ScrollArea from "@radix-ui/react-scroll-area"
-import { Fragment, useMemo, useState } from "react"
+import { Fragment, useMemo, useState, type ReactNode } from "react"
 import { ArrowDown, ArrowUp, CaretLeft, CaretRight, MagnifyingGlass, Info, X } from "@phosphor-icons/react"
 import {
   flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel,
@@ -18,7 +18,12 @@ import { AuthorPapers } from "./AuthorPapers"
 
 export type { SearchResults } from "./reviewerColumns"
 
-export function ResultTable({ results, searchId }: { results: SearchResults; searchId: string }) {
+export function ResultTable({ results, searchId, pick, pickState }: {
+  results: SearchResults
+  searchId: string
+  pick?: (index: number) => ReactNode
+  pickState?: (index: number) => string | undefined
+}) {
   const [sorting, setSorting] = useState<SortingState>([{ id: "average_similarity", desc: true }])
   const [filter, setFilter] = useState("")
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -30,7 +35,10 @@ export function ResultTable({ results, searchId }: { results: SearchResults; sea
     const average = topPapers.length ? total / topPapers.length : 0
     return { ...author, top_k_similarity: average }
   }), [results.authors, k])
-  const columns = useMemo<ColumnDef<Author>[]>(() => [...reviewerColumns, {
+  const columns = useMemo<ColumnDef<Author>[]>(() => [...(pick ? [{
+    id: "pick", header: "Panel", size: 214, minSize: 214,
+    cell: ({ row }) => pick(row.index),
+  } satisfies ColumnDef<Author>] : []), ...reviewerColumns, {
     accessorKey: "top_k_similarity", header: `Top ${k} average`, size: 190, minSize: 180,
     enableGlobalFilter: false,
     cell: ({ getValue }) => <span className="total-score">{getValue<number>().toFixed(3)}</span>,
@@ -47,7 +55,7 @@ export function ResultTable({ results, searchId }: { results: SearchResults; sea
       <TooltipTrigger asChild><span tabIndex={0} className="total-score">{row.original.combined_rank}</span></TooltipTrigger>
       <TooltipContent>Similarity rank {row.original.similarity_rank} + position rank {row.original.position_rank}</TooltipContent>
     </Tooltip>,
-  }], [k, sorting.length])
+  }], [k, sorting.length, pick])
   const table = useReactTable({
     data: authors,
     columns,
@@ -99,7 +107,7 @@ export function ResultTable({ results, searchId }: { results: SearchResults; sea
       <ReviewerView table={table} clear={() => { setFilter(""); setColumnFilters([]) }} />
       <ScrollArea.Root className="reviewer-table-scroll" type="scroll" scrollHideDelay={800}>
         <ScrollArea.Viewport className="reviewer-table-viewport" role="region" aria-label="Reviewer results" tabIndex={0}>
-        <Table className="reviewer-table" style={{ width: table.getTotalSize(), minWidth: "100%", tableLayout: "fixed" }}>
+        <Table className="reviewer-table" data-picking={Boolean(pick)} style={{ width: table.getTotalSize(), minWidth: "100%", tableLayout: "fixed" }}>
           <TableHeader>{table.getHeaderGroups().map((group) => (
             <TableRow key={group.id}>{group.headers.map((header) => {
               const sort = header.column.getIsSorted()
@@ -111,7 +119,7 @@ export function ResultTable({ results, searchId }: { results: SearchResults; sea
                     {flexRender(header.column.columnDef.header, header.getContext())}
                     {sort === "asc" ? <ArrowUp weight="bold" /> : sort === "desc" ? <ArrowDown weight="bold" /> : null}
                   </button>
-                  <ColumnFilter column={header.column} /></div>
+                  {header.column.getCanFilter() && <ColumnFilter column={header.column} />}</div>
                   <div role="separator" aria-label={`Resize ${label} column`} aria-orientation="vertical"
                     aria-valuenow={header.getSize()} aria-valuemin={header.column.columnDef.minSize}
                     tabIndex={0} className="column-resizer" data-resizing={header.column.getIsResizing()}
@@ -131,7 +139,7 @@ export function ResultTable({ results, searchId }: { results: SearchResults; sea
           <TableBody>
             {table.getRowModel().rows.map((row) => (
               <Fragment key={row.id}>
-                <TableRow data-expanded={row.getIsExpanded()}>
+                <TableRow data-expanded={row.getIsExpanded()} data-pick={pickState?.(row.index)}>
                   {row.getVisibleCells().map((cell) => <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>)}

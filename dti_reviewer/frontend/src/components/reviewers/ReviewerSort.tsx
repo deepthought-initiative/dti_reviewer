@@ -39,7 +39,7 @@ export function ReviewerSort({ table, k, onKChange }: { table: Table<Author>; k:
         const column = table.getColumn(id)!
         table.setSorting([...sorting, { id, desc: column.getFirstSortDir() === "desc" }])
         column.toggleVisibility(true)
-      }} options={table.getAllLeafColumns().filter((column) => !sorting.some((sort) => sort.id === column.id))
+      }} options={table.getAllLeafColumns().filter((column) => column.getCanSort() && !sorting.some((sort) => sort.id === column.id))
         .map((column) => ({ value: column.id, label: String(column.columnDef.header) }))} />
       <div className="sort-k">
         <label htmlFor={`${id}-k`}>Papers per person (K)</label>

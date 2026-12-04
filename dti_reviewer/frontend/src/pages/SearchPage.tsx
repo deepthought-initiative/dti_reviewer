@@ -1,53 +1,16 @@
-import { useEffect, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
 import { ChatsCircle } from "@phosphor-icons/react"
-import { ResultTable, type SearchResults } from "../components/reviewers/ResultTable"
-import { ReviewerProgress, type SearchProgress } from "../components/reviewers/ReviewerProgress"
+import { ResultTable } from "../components/reviewers/ResultTable"
+import { ReviewerProgress } from "../components/reviewers/ReviewerProgress"
 import { Button } from "../components/ui/button"
-import { searchOptionLabels, type SearchOptionsValue } from "../components/SearchOptions"
+import { searchOptionLabels } from "../components/SearchOptions"
+import { isRunning, useSearch } from "@/hooks/use-api"
 import "../reviewer.css"
-
-type SavedSearch = SearchProgress & {
-  id: string
-  title: string
-  objective: string
-  abstract: string
-  state: "PENDING" | "PROGRESS" | "SUCCESS" | "FAILURE"
-  options?: SearchOptionsValue
-  results?: SearchResults
-  message?: string
-}
 
 export default function SearchPage() {
   const { id } = useParams()
-  const navigate = useNavigate()
-  const [search, setSearch] = useState<SavedSearch | null>(null)
-  const [error, setError] = useState("")
+  const { search, error } = useSearch(id)
 
-  useEffect(() => {
-    const controller = new AbortController()
-    let timer: ReturnType<typeof setTimeout>
-    setSearch(null)
-    setError("")
-    async function poll() {
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}status/${id}`, { signal: controller.signal })
-        if (response.status === 401) return navigate("/login", { replace: true })
-        if (!response.ok) throw new Error(response.status === 404
-          ? "Search not found." : "Could not load this search. Refresh to reconnect.")
-        const data: SavedSearch = await response.json()
-        if (controller.signal.aborted) return
-        setSearch(data)
-        if (data.state === "PENDING" || data.state === "PROGRESS") timer = setTimeout(poll, 1500)
-      } catch (error) {
-        if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "Could not load search.")
-      }
-    }
-    void poll()
-    return () => { controller.abort(); clearTimeout(timer) }
-  }, [id, navigate])
-
-  const running = search?.state === "PENDING" || search?.state === "PROGRESS"
   return (
     <main className="reviewer-page">
       <header className="reviewer-heading">
@@ -65,12 +28,12 @@ export default function SearchPage() {
       </div>}
       {error ? <p role="alert" className="search-error">{error}</p>
         : !search ? <p role="status">Loading search…</p>
-        : running ? <ReviewerProgress progress={search.state === "PROGRESS" ? search : null} />
+        : isRunning(search) ? <ReviewerProgress progress={search.state === "PROGRESS" ? search : null} />
         : search.state === "FAILURE" ? <p role="alert" className="search-error">{search.message}</p>
         : search.results && (search.results.authors.length
           ? <ResultTable results={search.results} searchId={search.id} />
           : <p className="reviewer-empty">No matching people found. Try a different search, year range, or search options.</p>)}
-      <div className="form-actions"><Button asChild variant="outline"><Link to="/">New search</Link></Button></div>
+      <div className="form-actions"><Button asChild variant="outline"><Link to="/panel-search">New search</Link></Button></div>
     </main>
   )
 }

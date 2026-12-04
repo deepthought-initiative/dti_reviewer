@@ -16,5 +16,6 @@ Submodules
    /autoapi/routes/auth/index
    /autoapi/routes/exports/index
    /autoapi/routes/panel_presets/index
+   /autoapi/routes/panels/index
 
 

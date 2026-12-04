@@ -27,6 +27,7 @@ oauth = OAuth()
 
 
 class User(UserMixin):
+    """A logged-in user, made from a row of the ``users`` table."""
     def __init__(self, row):
         """Create a user object from a database row.
 
@@ -40,6 +41,11 @@ class User(UserMixin):
         self.session_id = row["session_id"]
 
     def get_id(self):
+        """
+        Return the session ID that Flask-Login keeps in the session cookie.
+
+        Replacing it in the database logs out every session of the user.
+        """
         return self.session_id
 
 
@@ -268,6 +274,19 @@ def create_user(username, password, admin):
 @click.argument("user_id", type=click.IntRange(1, 9223372036854775807))
 @with_appcontext
 def promote_user(user_id):
+    """
+    Make the user *user_id* an admin with ``flask promote-user``.
+
+    Parameters
+    ----------
+    user_id : int
+        ID of the user to promote.
+
+    Raises
+    ------
+    click.ClickException
+        If no user has this ID.
+    """
     db = get_db()
     with db:
         result = db.execute(

@@ -10,6 +10,25 @@ logger = logging.getLogger(__name__)
 
 
 class EmbeddingCache:
+    """
+    Per-year cache of paper vectors within a memory budget.
+
+    A cached year is read again when its files change size or
+    modification time. Years that do not fit in the budget are read
+    from disk on every call.
+
+    Parameters
+    ----------
+    directory : str or pathlib.Path
+        Folder holding one subfolder of vectors per year.
+    budget_bytes : int
+        Most memory the cached vectors may use. Zero turns caching off.
+
+    Raises
+    ------
+    ValueError
+        If *budget_bytes* is negative.
+    """
     def __init__(self, directory, budget_bytes):
         if budget_bytes < 0:
             raise ValueError("VECTOR_CACHE_MB must be zero or greater")
@@ -19,6 +38,21 @@ class EmbeddingCache:
         self.entries = {}
 
     def load(self, year):
+        """
+        Return the vectors of *year* and the parquet row of each vector.
+
+        Parameters
+        ----------
+        year : int
+            Year to load.
+
+        Returns
+        -------
+        vectors : scipy.sparse.csr_matrix
+            One TF-IDF row per refereed paper.
+        rows : numpy.ndarray
+            Parquet row index of each vector row.
+        """
         directory = self.directory / str(year)
         paths = [
             directory / "tfidf_embeddings_refereed.npz",
@@ -46,6 +80,14 @@ class EmbeddingCache:
         return vectors, rows
 
     def preload(self, years):
+        """
+        Load *years* into the cache in order until the budget is full.
+
+        Parameters
+        ----------
+        years : iterable of int
+            Years to load.
+        """
         started = monotonic()
         for year in years:
             if self.cached_bytes >= self.budget_bytes:

@@ -7,13 +7,28 @@ import pandas as pd
 from sklearn.metrics.pairwise import cosine_similarity
 
 from search.embedding_cache import EmbeddingCache
+from search.options import MAX_PAPERS
 from storage.paper_metadata import read_paper_metadata
 
 
-REVIEWER_PAPER_COUNT = 10000
-
-
 def aligned_author_values(values, author_count):
+    """
+    Clean a per-author list such as affiliations or ORCIDs.
+
+    Parameters
+    ----------
+    values : sequence of str or None
+        One value per author. ``'-'`` marks a missing value.
+    author_count : int
+        Number of authors on the paper.
+
+    Returns
+    -------
+    list of str
+        The stripped values, with ``''`` for missing ones. If *values*
+        is None or its length differs from *author_count*, every value
+        is ``''``, because the values cannot be matched to authors.
+    """
     # A mismatched array cannot safely identify which author owns each value.
     if values is None or len(values) != author_count:
         return [""] * author_count
@@ -21,6 +36,21 @@ def aligned_author_values(values, author_count):
 
 
 def blockize(author):
+    """
+    Return a short name key made of the first initial and last name.
+
+    For example ``'Smith, Jane'`` gives ``'j.smith'`` and ``'Smith'``
+    gives ``'blank.smith'``.
+
+    Parameters
+    ----------
+    author : str
+        Name in ``'Last, First'`` form.
+
+    Returns
+    -------
+    str
+    """
     name = author.split(",")
     last = name[0].strip()
     if len(name) > 1 and name[1].strip():
@@ -31,6 +61,14 @@ def blockize(author):
 
 
 class SimilarityEnginePapers:
+    """
+    Score papers against a query and group their authors into reviewers.
+
+    Paths come from the ``ADS_UNIFIED_DIR``, ``EMBEDDINGS_DIR``,
+    ``VECTORIZER_PATH`` and ``PAPER_METADATA_PATH`` environment
+    variables. ``VECTOR_CACHE_MB`` sets the vector cache budget; the
+    default 0 turns the cache off.
+    """
     def __init__(self):
         self.ads_unified_dir = Path(os.environ["ADS_UNIFIED_DIR"])
         self.embeddings_dir = Path(os.environ["EMBEDDINGS_DIR"])
@@ -44,29 +82,74 @@ class SimilarityEnginePapers:
     def read_matched_paper_records(
         self, year, row_indices, on_records_read=None
     ):
+        """
+        Read the metadata of the given papers from one year.
+
+        Parameters
+        ----------
+        year : int
+            Year of the papers.
+        row_indices : array-like of int
+            Parquet row indices of the papers.
+        on_records_read : callable, optional
+            Called with the number of records read after each batch.
+
+        Returns
+        -------
+        pandas.DataFrame
+            One row per entry of *row_indices*, in the same order, with the
+            ``title``, ``bibcode``, ``author``, ``orcid_user`` and ``aff``
+            columns.
+        """
         return read_paper_metadata(
             os.environ["PAPER_METADATA_PATH"], self.ads_unified_dir,
             self.embeddings_dir, year, row_indices, on_records_read,
         )
 
     def load_year_embeddings(self, year):
+        """Return the vectors and row indices of *year*, see `EmbeddingCache.load`."""
         return self.embedding_cache.load(year)
 
     def vectorize(self, text):
+        """Turn *text* into a one-row TF-IDF query vector."""
         return self.vectorizer.transform([text])
 
-    def score_papers_for_year(self, query_vector, year):
+    def score_papers_for_year(self, query_vector, year, options):
+        """
+        Find the papers from *year* most similar to the query.
+
+        Takes the `MAX_PAPERS` best matches by cosine similarity, then
+        drops papers at 0.92 or above, which are treated as copies of the
+        query, and papers below ``options['min_similarity']``.
+
+        Parameters
+        ----------
+        query_vector : scipy.sparse.csr_matrix
+            One-row query vector from `vectorize`.
+        year : int
+            Year to score.
+        options : dict
+            Validated search options, see `validate_options`.
+
+        Returns
+        -------
+        hits : list of tuple
+            ``(year, row_index, similarity)`` for each kept paper, best
+            match first.
+        paper_count : int
+            Number of papers scored in this year.
+        """
         proposal_hits = []
         embeddings, original_row_indices = self.load_year_embeddings(year)
 
         sims = cosine_similarity(query_vector, embeddings).ravel()
 
-        top_idx = np.argsort(sims)[-REVIEWER_PAPER_COUNT:][::-1]
+        top_idx = np.argsort(sims)[-MAX_PAPERS:][::-1]
 
         for idx in top_idx:
             similarity = float(sims[idx])
 
-            if similarity >= 0.92:
+            if similarity >= 0.92 or similarity < options["min_similarity"]:
                 continue
 
             original_row_index = int(original_row_indices[idx])
@@ -75,6 +158,33 @@ class SimilarityEnginePapers:
         return proposal_hits, len(original_row_indices)
 
     def attach_records(self, hits, objective, on_records_read=None):
+        """
+        Add paper metadata to *hits* and expand them to one row per author.
+
+        Each author gets a ``reviewer_key`` that groups the same person
+        across papers: ``orcid:<id>`` when the paper lists an ORCID,
+        otherwise ``name:<name>`` with case and spacing normalized. Authors
+        with neither get a unique ``entry:`` key, and their name is shown
+        as ``'Not listed'``. Papers with no authors are skipped.
+        ``paper_rank`` is the paper's rank by similarity among all hits,
+        1 being the best.
+
+        Parameters
+        ----------
+        hits : list of tuple
+            ``(year, row_index, similarity)`` for each paper.
+        objective : str
+            Stored on every row.
+        on_records_read : callable, optional
+            Progress callback, see `read_matched_paper_records`.
+
+        Returns
+        -------
+        pandas.DataFrame
+            One row per author per paper. ``attrs['papers']`` holds the
+            number of papers and ``attrs['author_rows']`` the number of
+            rows.
+        """
         merged_hits = []
         hits = pd.DataFrame(hits, columns=["year", "row_index", "similarity"])
         hits["paper_rank"] = hits["similarity"].rank(ascending=False)
@@ -147,6 +257,24 @@ class SimilarityEnginePapers:
         return read_in
 
     def rollup(self, rows):
+        """
+        Combine author rows into one row per reviewer and rank them.
+
+        Parameters
+        ----------
+        rows : pandas.DataFrame
+            Output of `attach_records`.
+
+        Returns
+        -------
+        pandas.DataFrame
+            One row per reviewer, sorted by ``average_similarity``, highest
+            first. ``n_papers`` counts distinct papers, ``position_score``
+            sums ``1 / paper_rank`` over them, and ``combined_rank`` adds
+            the ranks by average similarity and by position score.
+            ``papers`` lists the reviewer's papers, best match first. The
+            name, ORCID and affiliation come from the reviewer's first row.
+        """
         people = []
 
         unique_papers = rows.drop_duplicates(["reviewer_key", "paper_key"])

@@ -6,21 +6,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import SearchOptions, { defaultSearchOptions } from "@/components/SearchOptions"
 import PanelFields from "@/components/PanelFields"
+import { fillExampleOnTab } from "@/lib/utils"
 import "../reviewer.css"
 
 const FIRST_YEAR = 2004
 const LAST_YEAR = 2024
-
-const fillExampleOnTab = (
-    event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-    setValue: (value: string) => void,
-) => {
-    if (event.key === "Tab" && !event.shiftKey && !event.altKey && !event.ctrlKey
-        && !event.metaKey && !event.currentTarget.value) {
-        setValue(event.currentTarget.placeholder)
-    }
-}
 
 const FormPage = ({ panel = false }: { panel?: boolean }) => {
     const navigate = useNavigate()
@@ -41,6 +33,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
     const [abstract, setAbstract] = useState("")
     const [yearStart, setYearStart] = useState(String(FIRST_YEAR))
     const [yearEnd, setYearEnd] = useState(String(LAST_YEAR))
+    const [options, setOptions] = useState({ ...defaultSearchOptions })
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -48,7 +41,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
         event.preventDefault()
         const query = panel ? {
             objective,
-            title: `Panel builder: ${objective}`,
+            title: `Panel search: ${objective}`,
             abstract,
         } : { objective, title, abstract }
         if (loading || savingPreset || !query.objective.trim() || !query.title.trim() || !query.abstract?.trim()) return
@@ -70,6 +63,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    options: panel ? defaultSearchOptions : options,
                     vector_id,
                     ...query,
                     year_start: Number(yearStart),
@@ -77,7 +71,10 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                 }),
             })
             if (resp.status === 401) return navigate("/login", { replace: true })
-            if (!resp.ok) throw new Error(`Enqueue failed: HTTP ${resp.status}`)
+            if (!resp.ok) {
+                const data = await resp.json()
+                throw new Error(data.message || `Enqueue failed: HTTP ${resp.status}`)
+            }
             const { task_id } = await resp.json()
 
             if (mounted.current) navigate(`/chat/${task_id}`)
@@ -93,7 +90,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
     return (
         <main className="reviewer-page">
             <header className="reviewer-heading">
-                <h1>{panel ? "Panel Builder" : "Advanced Search"}</h1>
+                <h1>{panel ? "Panel Search" : "Advanced Search"}</h1>
                 <p>
                     {panel
                         ? "Choose a research field or use your own keywords to find potential panel members."
@@ -156,6 +153,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                             value={yearEnd} onChange={(event) => setYearEnd(event.target.value)} required />
                     </label>
                 </div>
+                {!panel && <SearchOptions value={options} onChange={setOptions} disabled={loading} />}
                 <div className="form-actions">
                     <span>Paper coverage: {FIRST_YEAR}–{LAST_YEAR}</span>
                     <Button type="submit" disabled={loading || savingPreset} size="lg">

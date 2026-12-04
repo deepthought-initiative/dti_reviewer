@@ -19,5 +19,4 @@ suggest reviewers, ranked and ready to export.
    architecture
    deployment
    api
-   contributing
    Python reference <autoapi/index>

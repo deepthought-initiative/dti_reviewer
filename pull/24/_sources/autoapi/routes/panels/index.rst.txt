@@ -1,0 +1,54 @@
+routes.panels
+=============
+
+.. py:module:: routes.panels
+
+
+
+
+
+
+Module Contents
+---------------
+
+.. py:data:: panels_bp
+
+.. py:data:: COLUMNS
+   :value: 'id, search_id, title, description, selection, created_at, updated_at'
+
+
+.. py:function:: protect_panels()
+
+   Require a logged-in user, and a valid CSRF token for changes.
+
+
+.. py:function:: load(row)
+
+   Return a panel row as a dict with ``selection`` parsed from JSON.
+
+
+.. py:function:: list_panels()
+
+   List the current user's panels at ``GET /api/panels``, newest first.
+
+
+.. py:function:: get_panel(panel_id)
+
+   Return one of the current user's panels, or status 404.
+
+
+.. py:function:: delete_panel(panel_id)
+
+   Delete one of the current user's panels.
+
+
+.. py:function:: save_panel(panel_id=None)
+
+   Create or replace one of the current user's panels.
+
+   The JSON body holds ``title`` (1 to 120 characters), ``description``
+   (up to 2,000 characters), ``search_id`` (one of the user's searches)
+   and ``selection``, an object the frontend owns. People in
+   ``selection`` are indexes into the search's ``authors`` list.
+
+

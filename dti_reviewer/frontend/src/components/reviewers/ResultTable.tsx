@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { reviewerColumns, type Author, type SearchResults } from "./reviewerColumns"
-import { ColumnFilter, filterReviewer } from "./ReviewerFilters"
+import { ColumnFilter, filterReviewer, pickLabels } from "./ReviewerFilters"
+import { Select } from "@/components/ui/select"
 import { ReviewerControls, ReviewerView } from "./ReviewerView"
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -18,11 +19,12 @@ import { AuthorPapers } from "./AuthorPapers"
 
 export type { SearchResults } from "./reviewerColumns"
 
-export function ResultTable({ results, searchId, pick, pickState }: {
+export function ResultTable({ results, searchId, pick, pickState, tools }: {
   results: SearchResults
   searchId: string
   pick?: (index: number) => ReactNode
   pickState?: (index: number) => string | undefined
+  tools?: ReactNode
 }) {
   const [sorting, setSorting] = useState<SortingState>([{ id: "average_similarity", desc: true }])
   const [filter, setFilter] = useState("")
@@ -37,6 +39,9 @@ export function ResultTable({ results, searchId, pick, pickState }: {
   }), [results.authors, k])
   const columns = useMemo<ColumnDef<Author>[]>(() => [...(pick ? [{
     id: "pick", header: "Panel", size: 214, minSize: 214,
+    accessorFn: (_, index) => pickState?.(index) ?? "none",
+    enableColumnFilter: false, enableSorting: false, enableGlobalFilter: false,
+    filterFn: (row, _, value: { role: string }) => (pickState?.(row.index) ?? "none") === value.role,
     cell: ({ row }) => pick(row.index),
   } satisfies ColumnDef<Author>] : []), ...reviewerColumns, {
     accessorKey: "top_k_similarity", header: `Top ${k} average`, size: 190, minSize: 180,
@@ -55,7 +60,7 @@ export function ResultTable({ results, searchId, pick, pickState }: {
       <TooltipTrigger asChild><span tabIndex={0} className="total-score">{row.original.combined_rank}</span></TooltipTrigger>
       <TooltipContent>Similarity rank {row.original.similarity_rank} + position rank {row.original.position_rank}</TooltipContent>
     </Tooltip>,
-  }], [k, sorting.length, pick])
+  }], [k, sorting.length, pick, pickState])
   const table = useReactTable({
     data: authors,
     columns,
@@ -84,25 +89,35 @@ export function ResultTable({ results, searchId, pick, pickState }: {
 
   return (
     <div className="reviewer-results">
-      <div className="results-summary">
+      {!pick && <div className="results-summary">
         <div><h2>Suggested reviewers</h2>
           <p>From {results.counts.papers.toLocaleString()} matched papers ({results.year_start} to {results.year_end}) <Tooltip>
             <TooltipTrigger asChild><button type="button" aria-label="About similarity"><Info aria-hidden="true" /></button></TooltipTrigger>
-            <TooltipContent className="max-w-xs">Similarity measures shared vocabulary between your search text and a paper using TF-IDF cosine similarity, from 0 to 1. Higher scores mean closer text matches, not a probability of expertise. Top similarity is the highest paper score; average similarity is the mean of all matched papers. Papers scoring 0.92 or higher are excluded as possible copies or close variations. All listed authors are considered. Authors without ORCIDs are grouped by name, ignoring case and extra spaces. Different people with the same name may be combined, while name variants may appear separately.</TooltipContent>
+            <TooltipContent className="max-w-xs">Similarity measures shared vocabulary between your search text and a paper using TF-IDF cosine similarity, from 0 to 1. Higher scores mean closer text matches, not a probability of expertise. Top similarity is the highest paper score; average similarity is the mean of all matched papers. The search leaves out papers that score 0.92 or higher, because they may be copies or close variants. Every listed author of a paper counts. Authors without ORCIDs are grouped by name, ignoring case and extra spaces. Different people with the same name may be combined, while name variants may appear separately.</TooltipContent>
           </Tooltip></p></div>
         <details className="search-counts"><summary>Search breakdown</summary>
           <dl><div><dt>Author entries</dt><dd>{results.counts.author_rows.toLocaleString()}</dd></div>
             <div><dt>Entries with ORCID</dt><dd>{results.counts.with_orcid.toLocaleString()}</dd></div></dl>
         </details>
-      </div>
+      </div>}
       <div className="results-toolbar">
+        <div className="results-search">
         <div className="reviewer-filter">
           <MagnifyingGlass size={18} aria-hidden="true" />
           <Input aria-label="Filter reviewers" placeholder="Filter by name, affiliation or ORCID"
             value={filter} onChange={(event) => setFilter(event.target.value)} />
           {filter && <Button variant="ghost" size="icon" aria-label="Clear filter" onClick={() => setFilter("")}><X /></Button>}
         </div>
-        <ReviewerControls table={table} searchId={searchId} k={k} onKChange={(value) => { setK(value); table.setPageIndex(0) }} />
+        {pick && <div className="pick-filter"><Select label="Show people" placeholder="Show everyone"
+          value={(table.getColumn("pick")?.getFilterValue() as { role: string } | undefined)?.role ?? "all"}
+          onValueChange={(role) => table.getColumn("pick")?.setFilterValue(role === "all" ? undefined : { role })}
+          options={[{ value: "all", label: "Show everyone" },
+            ...Object.entries(pickLabels).map(([value, label]) => ({ value, label: `Show ${label}` }))]} /></div>}
+        </div>
+        <div className="results-tools">
+          <ReviewerControls table={table} searchId={searchId} k={k} onKChange={(value) => { setK(value); table.setPageIndex(0) }} />
+          {tools}
+        </div>
       </div>
       <ReviewerView table={table} clear={() => { setFilter(""); setColumnFilters([]) }} />
       <ScrollArea.Root className="reviewer-table-scroll" type="scroll" scrollHideDelay={800}>

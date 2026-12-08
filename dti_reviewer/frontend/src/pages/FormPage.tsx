@@ -7,14 +7,13 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import SearchOptions, { defaultSearchOptions } from "@/components/SearchOptions"
-import PanelFields from "@/components/PanelFields"
 import { fillExampleOnTab } from "@/lib/utils"
 import "../reviewer.css"
 
 const FIRST_YEAR = 2004
 const LAST_YEAR = 2024
 
-const FormPage = ({ panel = false }: { panel?: boolean }) => {
+const FormPage = () => {
     const navigate = useNavigate()
     const [showExampleHint, setShowExampleHint] = useState(false)
     const [exampleHintOpen, setExampleHintOpen] = useState(true)
@@ -27,7 +26,6 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
             window.clearTimeout(timer)
         }
     }, [])
-    const [savingPreset, setSavingPreset] = useState(false)
     const [objective, setObjective] = useState("")
     const [title, setTitle] = useState("")
     const [abstract, setAbstract] = useState("")
@@ -39,12 +37,8 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault()
-        const query = panel ? {
-            objective,
-            title: `Panel search: ${objective}`,
-            abstract,
-        } : { objective, title, abstract }
-        if (loading || savingPreset || !query.objective.trim() || !query.title.trim() || !query.abstract?.trim()) return
+        const query = { objective, title, abstract }
+        if (loading || !query.objective.trim() || !query.title.trim() || !query.abstract?.trim()) return
 
         setLoading(true)
         setError(null)
@@ -63,7 +57,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    options: panel ? defaultSearchOptions : options,
+                    options,
                     vector_id,
                     ...query,
                     year_start: Number(yearStart),
@@ -90,21 +84,10 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
     return (
         <main className="reviewer-page">
             <header className="reviewer-heading">
-                <h1>{panel ? "Panel Search" : "Advanced Search"}</h1>
-                <p>
-                    {panel
-                        ? "Choose a research field or use your own keywords to find potential panel members."
-                        : "Match your research with authors and their published work."}
-                </p>
+                <h1>Advanced Search</h1>
+                <p>Match your research with authors and their published work.</p>
             </header>
-            <form onSubmit={handleSubmit} className={`reviewer-form${panel ? " panel-form" : ""}`}>
-                {panel ? (
-                    <PanelFields name={objective} keywords={abstract} disabled={loading || savingPreset}
-                        onSavingChange={setSavingPreset} onChange={(name, keywords) => {
-                            setObjective(name)
-                            setAbstract(keywords)
-                        }} />
-                ) : <>
+            <form onSubmit={handleSubmit} className="reviewer-form">
                     <div className="mb-2 flex items-center gap-2">
                         <label htmlFor="search-objective">Objective (search name)</label>
                         <Tooltip>
@@ -128,7 +111,7 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                         <legend className="pr-3 text-sm font-semibold"><span className="inline-flex items-center gap-2">Proposal
                             <Tooltip>
                                 <TooltipTrigger asChild><button type="button" aria-label="About proposal matching" className="text-muted-foreground"><Info size={16} aria-hidden="true" /></button></TooltipTrigger>
-                                <TooltipContent className="max-w-xs">Keep the proposal title and abstract together. Only the abstract is used to find matching reviewers.</TooltipContent>
+                                <TooltipContent className="max-w-xs">Only the abstract is used to find reviewers. The title does not affect matching.</TooltipContent>
                             </Tooltip>
                         </span></legend>
                         <label htmlFor="proposal-title" className="mb-2">Title</label>
@@ -140,7 +123,6 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                             onKeyDown={(event) => fillExampleOnTab(event, setAbstract)}
                             placeholder="We study supermassive black hole growth in active galactic nuclei and its relationship to galaxy evolution. We examine accretion disks, jets, and X-ray emission from quasars. We investigate black hole mass measurements, host galaxy properties, and the effects of active galactic nuclei on star formation." required />
                     </fieldset>
-                </>}
                 <div className="proposal-fields">
                     <label>
                         <span>From year (inclusive)</span>
@@ -153,12 +135,12 @@ const FormPage = ({ panel = false }: { panel?: boolean }) => {
                             value={yearEnd} onChange={(event) => setYearEnd(event.target.value)} required />
                     </label>
                 </div>
-                {!panel && <SearchOptions value={options} onChange={setOptions} disabled={loading} />}
+                <SearchOptions value={options} onChange={setOptions} disabled={loading} />
                 <div className="form-actions">
                     <span>Paper coverage: {FIRST_YEAR}–{LAST_YEAR}</span>
-                    <Button type="submit" disabled={loading || savingPreset} size="lg">
+                    <Button type="submit" disabled={loading} size="lg">
                         <MagnifyingGlass size={17} aria-hidden="true" />
-                        {loading ? "Searching…" : panel ? "Find panel members" : "Find reviewers"}
+                        {loading ? "Searching…" : "Find reviewers"}
                     </Button>
                 </div>
             </form>

@@ -46,14 +46,13 @@ export function ReviewerSort({ table, k, onKChange }: { table: Table<Author>; k:
         <Input id={`${id}-k`} type="number" min={1} step={1} value={draft} aria-invalid={!validK} aria-describedby={`${id}-help`}
           onChange={(event) => { setDraft(event.target.value); if (isPositiveInteger(event.target.value)) onKChange(Number(event.target.value)) }}
           onBlur={() => setDraft(String(k))} />
-        <p id={`${id}-help`}>{validK ? "Used for Top K average. If fewer papers are available, we average those papers." : "Enter a whole number of 1 or more."}</p>
+        <p id={`${id}-help`}>{validK ? "Used for Top K average. If a person has fewer papers, the average uses the papers they have." : "Enter a whole number of 1 or more."}</p>
       </div>
       <details className="rank-reference"><summary>How combined rank works</summary>
-        <p className="font-semibold">Combined rank reference</p>
         <ol className="list-decimal space-y-3 pl-4">
-          <li><strong>Paper positions.</strong> The system ranks papers by similarity, highest first. Each person's position score is the sum of <strong>1 / paper rank</strong> across their papers.</li>
-          <li><strong>Person ranks.</strong> The system ranks people separately by position score and average similarity. Higher scores get lower rank numbers.</li>
-          <li><strong>Combined rank.</strong> The system adds each person's two ranks. The lowest sum comes first.</li>
+          <li><strong>Paper positions.</strong> Papers are ranked by similarity, highest first. Each person's position score is the sum of <strong>1 / paper rank</strong> across their papers.</li>
+          <li><strong>Person ranks.</strong> Each person gets two ranks, one by position score and one by average similarity. Higher scores get lower rank numbers.</li>
+          <li><strong>Combined rank.</strong> The two ranks are added, and the lowest sum comes first.</li>
         </ol>
         <div className="space-y-2 pt-3 text-xs leading-5">
           <p>Equal scores share the average of their rank positions.</p>

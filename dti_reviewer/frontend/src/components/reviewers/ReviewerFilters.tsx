@@ -14,6 +14,8 @@ type TextOperator = keyof typeof operators
 export type ValueSelection = { values: Set<string>; exclude: boolean }
 export type ReviewerFilter = ValueSelection | { operator: TextOperator; text: string } | { min: string; max: string }
 
+export const pickLabels = { reviewers: "reviewers only", backups: "backups only", none: "not picked" }
+
 export const filterReviewer: FilterFn<Author> = (row, id, value: ReviewerFilter) => {
   if ("values" in value) return value.values.has(row.getValue<string>(id)) !== value.exclude
   if ("operator" in value) {
@@ -103,7 +105,8 @@ function TextFilter({ column }: { column: Column<Author> }) {
   </div>
 }
 
-export function describeFilter(value: ReviewerFilter) {
+export function describeFilter(value: ReviewerFilter | { role: keyof typeof pickLabels }) {
+  if ("role" in value) return pickLabels[value.role]
   if ("values" in value) return `${value.exclude ? "excludes" : "includes"} ${value.values.size} recorded ${value.values.size === 1 ? "value" : "values"}`
   if ("operator" in value) return `${operators[value.operator].toLowerCase()} ${["missing", "present"].includes(value.operator) ? "" : `“${value.text}”`}`.trim()
   if (value.min === "") return `at most ${value.max}`

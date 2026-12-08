@@ -1,4 +1,4 @@
-.reviewer-page {
+.reviewer-page, .profile-sheet {
   --reviewer-ink: #243b53;
   --reviewer-teal: #24766d;
   --reviewer-soft: #f4f7fa;
@@ -262,14 +262,9 @@
 .panel-steps button:disabled { opacity: .45; cursor: not-allowed; }
 .step-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel-hint { margin: 0 0 12px; color: #586b7c; font-size: 13px; }
-.panel-empty { width: 100%; padding: 28px 20px; border: 1px dashed var(--reviewer-line); border-radius: var(--radius); color: #829ab1; font-size: 13px; text-align: center; }
-.pick-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 13px; }
-.pick-summary span { padding: 3px 10px; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
 [data-role=reviewers] { --role: var(--reviewer-teal); --role-soft: #e2f1ed; --role-row: #f1f8f6; }
 [data-role=backups], tr[data-pick=backups] { --role: #a16207; --role-soft: #fcf1dc; --role-row: #fdf9f0; }
 tr[data-pick=reviewers] { --role: var(--reviewer-teal); --role-row: #f1f8f6; }
-.pick-summary span { background: var(--role-soft); color: var(--role); }
-.pick-summary [data-role=backups] { color: #8a5a12; }
 .pick-buttons { display: inline-flex; gap: 6px; }
 .pick-buttons button { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid var(--reviewer-line); border-radius: var(--radius); background: white; color: #586b7c; font-size: 12px; font-weight: 500; transition: background-color .15s, border-color .15s, color .15s; }
 .pick-buttons button:hover { border-color: var(--role); color: var(--role); background: var(--role-soft); }
@@ -280,16 +275,38 @@ tr[data-pick=reviewers] { --role: var(--reviewer-teal); --role-row: #f1f8f6; }
 .reviewer-table tbody tr[data-pick] { background: var(--role-row); }
 .reviewer-table tr[data-pick] > td:first-child { box-shadow: inset 3px 0 0 var(--role); }
 .reviewer-table[data-picking=true] td:nth-child(4) { text-align: left; }
-.panel-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.panel-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 .backup-layout { display: grid; grid-template-columns: 300px repeat(2, minmax(0, 1fr)); gap: 20px; }
 .panel-roster { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 0 6px 6px; border: 1px solid var(--reviewer-line); border-radius: 6px; background: white; }
-.panel-roster h2 { margin: 0 -6px 6px; padding: 12px 14px; border-bottom: 1px solid var(--reviewer-line); border-radius: 6px 6px 0 0; background: var(--reviewer-soft); font-size: 13px; font-weight: 600; }
+/* Card headers match the results table header: 38px, same fill, border and type. */
+.panel-roster h2, .panel-details h2 { display: flex; align-items: center; column-gap: .3em; height: 38px; margin: 0 -6px 6px; padding: 0 14px; border-bottom: 1px solid #c9d5e0; border-radius: 6px 6px 0 0; background: #f2f5f8; color: #40566b; font-size: 12px; font-weight: 600; }
 .panel-roster h2:has(strong) { font-weight: 500; }
 .panel-roster h2 strong { font-weight: 650; }
 .panel-roster .panel-hint { margin: 6px 8px 8px; }
 .panel-builder { display: flex; flex-direction: column; min-height: calc(100dvh - 80px); padding-bottom: 0; }
 .builder-body { flex: 1; }
+/* Step 3: the layout fills the height above the bottom bar, and the seat circle sits in its vertical middle. */
+.builder-body:has(> :is(.panel-layout, .backup-layout)) { display: flex; flex-direction: column; }
+.builder-body > :is(.panel-layout, .backup-layout) { flex: 1; }
+.builder-body > .panel-layout > .seat-board { align-self: center; margin-block: 0; }
+/* The right column takes the row's height instead of setting it, so a long profile cannot push the circle down; its papers scroll in a box. */
+.builder-body > .panel-layout > .panel-detail { display: flex; flex-direction: column; align-self: stretch; min-height: 760px; contain: size; }
+/* Steps 3 and 4: the cards fill the row height. The reviewer list scrolls under its header; Panel details grows with the column. */
+.builder-body > :is(.panel-layout, .backup-layout) > .panel-roster { display: flex; flex-direction: column; align-self: stretch; contain: size; overflow-y: auto; scrollbar-width: none; }
+.builder-body > :is(.panel-layout, .backup-layout) > .panel-roster::-webkit-scrollbar { display: none; }
+.builder-body > .backup-layout > .panel-roster { min-height: 420px; }
+.builder-body > :is(.panel-layout, .backup-layout) > .panel-roster > h2 { position: sticky; top: 0; z-index: 1; }
+/* Find more candidates is the card's footer, pinned to the bottom even while the list scrolls. */
+.builder-body > :is(.panel-layout, .backup-layout) > .panel-roster > .find-more { position: sticky; bottom: 0; align-self: stretch; justify-content: flex-start; margin: auto -6px -6px; padding: 12px 14px; border-top: 1px solid var(--reviewer-line); border-radius: 0 0 6px 6px; background: white; }
+.builder-body > .panel-layout .panel-details { flex: 1; align-content: start; }
+.builder-body > .panel-layout .profile { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.builder-body > .panel-layout .profile .paper-list { flex: 1 1 0; min-height: 140px; max-height: none; padding: 0 12px; border: 1px solid var(--reviewer-line); border-radius: 6px; }
+.builder-body > .panel-layout .profile .paper-list li:first-child { border-top: 0; }
 .builder-actions { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; padding: 14px 0 18px; border-top: 1px solid var(--reviewer-line); background: rgb(255 255 255 / .94); backdrop-filter: blur(6px); }
+.search-changed { margin: 0; padding: 12px 14px; border: 1px solid #ecd3a4; border-radius: 6px; background: #fcf1dc; color: #8a5a12; font-size: 13px; line-height: 1.5; }
+.history-section { margin: 28px 0 10px; color: #40566b; font-size: 13px; font-weight: 600; }
+.footer-note { margin: 24px 0 0; color: #586b7c; font-size: 12px; text-align: center; }
+.footer-note + .builder-actions { margin-top: 10px; }
 .builder-actions > span { color: #586b7c; font-size: 12px; font-variant-numeric: tabular-nums; }
 .builder-actions button { min-width: 116px; }
 .reviewer-page .cancel-button:hover, .reviewer-page .remove-button:hover { border-color: var(--pastel-rose-line); background: var(--pastel-rose); color: var(--pastel-rose-ink); }
@@ -350,6 +367,78 @@ tr[data-pick=reviewers] { --role: var(--reviewer-teal); --role-row: #f1f8f6; }
 .panel-list span { overflow: hidden; color: #40566b; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .panel-list small { color: #586b7c; font-size: 12px; }
 .person-main:focus-visible, .seat button:focus-visible, .panel-steps button:focus-visible, .panel-list a:focus-visible { outline: 2px solid var(--reviewer-teal); outline-offset: 2px; }
-@media (max-width: 1100px) { .panel-layout, .backup-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .panel-layout, .backup-layout { grid-template-columns: minmax(0, 1fr); } .builder-body > :is(.panel-layout, .backup-layout) { flex: none; } .builder-body > .panel-layout > .panel-detail, .builder-body > :is(.panel-layout, .backup-layout) > .panel-roster { min-height: 0; contain: none; } .builder-body > .panel-layout .panel-details { flex: none; } .builder-body > .panel-layout .profile .paper-list { flex: none; max-height: 360px; } .builder-body > .panel-layout > .seat-board { align-self: start; } }
 @media (max-width: 640px) { .panel-form .proposal-fields { grid-template-columns: minmax(0, 1fr); } .builder-actions > span { display: none; } .builder-actions button { min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .seat-clear { transition: none; } }
+
+.panel-strip { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: -10px 0 24px; padding: 10px 16px; border: 1px solid var(--reviewer-line); border-radius: 6px; background: var(--reviewer-soft); font-size: 12px; }
+.panel-strip > div, .metrics > div { margin: 0; }
+.panel-strip > div { display: flex; gap: 6px; }
+.panel-strip dt { color: #627d98; }
+.panel-strip dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin: 0; }
+.metrics > div { padding: 9px 12px; border-radius: 6px; background: var(--reviewer-soft); }
+.metrics dt { color: #627d98; font-size: 11px; }
+.metrics dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.profile { display: grid; gap: 16px; min-width: 0; color: var(--reviewer-ink); }
+.profile > header { display: flex; align-items: flex-start; gap: 14px; }
+.profile > header .person-avatar { width: 46px; height: 46px; font-size: 13px; }
+.profile h3 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.profile header p { margin: 3px 0 4px; color: #586b7c; font-size: 13px; line-height: 1.5; }
+.profile header span, .profile header a { font-size: 12px; color: #627d98; }
+.profile h4 { margin: 4px 0 0; font-size: 13px; font-weight: 600; }
+.profile-note { margin: 0; color: #627d98; font-size: 12px; line-height: 1.6; }
+.profile .paper-list { margin: 0; }
+.profile-sheet { width: min(520px, 100vw); max-width: none; padding: 32px 28px; overflow-y: auto; background: white; }
+.panel-detail > * { width: 100%; }
+.panel-detail .paper-list { max-height: 360px; }
+.panel-details { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--reviewer-line); border-radius: 6px; }
+/* Panel details uses the same header bar as the Reviewers card. */
+.panel-details h2 { margin: -18px -18px 4px; padding: 0 18px; }
+.panel-details h3 { margin: 6px 0 0; font-size: 13px; font-weight: 600; }
+.panel-details p { margin: 0; color: #586b7c; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.seat-select { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; }
+.seat-select .reviewer-select-trigger { flex: 1; height: 38px; }
+.seat .person-avatar { position: relative; }
+.seat-backups { position: absolute; right: -7px; bottom: -5px; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border: 1px solid #ecd3a4; border-radius: 999px; background: #fcf1dc; color: #8a5a12; font-size: 10px; font-weight: 700; }
+.year-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.year-fields > div > span { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 500; }
+.year-fields .reviewer-select-trigger { width: 128px; height: 40px; font-size: 14px; }
+/* The table's toolbar spans the full width; the table and the shortlist share the row below it. */
+.shortlist-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: start; }
+.shortlist-layout > .reviewer-results { display: contents; }
+.shortlist-layout :is(.results-toolbar, .reviewer-view) { grid-column: 1 / -1; }
+.shortlist-layout :is(.reviewer-table-scroll, .table-pagination) { grid-column: 1; }
+/* The shortlist ends level with the table card: contain size keeps it from growing the row, so it stretches to the table and scrolls inside. */
+.shortlist-layout > aside { grid-column: 2; grid-row: 3; align-self: stretch; width: 280px; min-height: 320px; contain: size; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.shortlist-layout > aside > h2 { flex: none; margin: 0; }
+/* Only the lists scroll, so the scrollbar never cuts across the header. */
+.shortlist-body { flex: 1; display: grid; align-content: start; gap: 2px; padding: 0 6px 6px; overflow-y: auto; }
+.shortlist-layout:not(:has(> aside)) :is(.reviewer-table-scroll, .table-pagination) { grid-column: 1 / -1; }
+.results-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.shortlist-toggle { height: 40px; border-color: #c9d5e0; color: #243b53; font-size: 13px; gap: 8px; }
+.shortlist-toggle > svg { color: #24766d; }
+.shortlist-toggle span { min-width: 20px; padding: 0 5px; border-radius: var(--radius); background: var(--role-soft); color: var(--role); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.shortlist-toggle [data-role=backups] { color: #8a5a12; }
+.shortlist-toggle[aria-expanded=true] { border-color: #24766d; background: #e8f2f0; }
+.results-search { display: flex; flex: 1 1 420px; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.results-search .reviewer-filter { flex: 1 1 240px; width: auto; max-width: 390px; }
+.results-search .pick-filter .reviewer-select-trigger { width: 190px; }
+.shortlist-group h3 { display: flex; align-items: center; gap: 8px; margin: 10px 8px 4px; color: #40566b; font-size: 12px; font-weight: 600; }
+.shortlist-group h3 span { padding: 0 7px; border-radius: 999px; background: var(--role-soft, #e8edf3); color: var(--role, #40566b); font-variant-numeric: tabular-nums; }
+.shortlist-group[data-role=backups] h3 span { color: #8a5a12; }
+.shortlist-clear { height: 26px; margin-left: auto; padding: 0 8px; color: #40566b; font-size: 12px; font-weight: 500; }
+.find-more { justify-self: start; height: auto; margin: 10px 4px 8px; padding: 0 6px; }
+.compare-card { display: grid; gap: 8px; margin-bottom: 8px; padding: 4px 8px 10px; border-bottom: 1px solid var(--reviewer-line); }
+.person-text .person-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; overflow: visible; white-space: normal; }
+.person-text .person-meta span { color: #627d98; font-size: 11px; font-variant-numeric: tabular-nums; }
+.person-text .person-meta [data-shared] { padding: 0 6px; border-radius: 4px; background: #fcf1dc; color: #8a5a12; }
+.pool-sort { margin: 0 8px 4px; }
+.pool-sort .reviewer-select-trigger { height: 34px; }
+.pick-filter .reviewer-select-trigger { height: 40px; }
+.builder-export { display: flex; gap: 8px; }
+.builder-actions .builder-export button { min-width: 0; }
+@media (max-width: 1100px) { .shortlist-layout { grid-template-columns: minmax(0, 1fr); } .shortlist-layout > aside { grid-column: 1; grid-row: auto; width: auto; min-height: 0; contain: none; } }
+/* Scrolling lists scroll without a visible bar. */
+:is(.paper-list, .shortlist-body) { scrollbar-width: none; }
+:is(.paper-list, .shortlist-body)::-webkit-scrollbar { display: none; }

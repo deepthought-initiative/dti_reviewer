@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom"
-import { ChatsCircle } from "@phosphor-icons/react"
+import { ClockCounterClockwise } from "@phosphor-icons/react"
 import { ResultTable } from "../components/reviewers/ResultTable"
 import { ReviewerProgress } from "../components/reviewers/ReviewerProgress"
 import { Button } from "../components/ui/button"
@@ -17,7 +17,7 @@ export default function SearchPage() {
         <div className="chat-heading-row">
           <h1>{search?.title || "Your search"}</h1>
           <Button asChild variant="outline">
-            <Link to="/chats"><ChatsCircle size={18} aria-hidden="true" />All chats</Link>
+            <Link to="/history"><ClockCounterClockwise size={18} aria-hidden="true" />All history</Link>
           </Button>
         </div>
         {search && <p>{search.objective}</p>}
@@ -33,7 +33,7 @@ export default function SearchPage() {
         : search.results && (search.results.authors.length
           ? <ResultTable results={search.results} searchId={search.id} />
           : <p className="reviewer-empty">No matching people found. Try a different search, year range, or search options.</p>)}
-      <div className="form-actions"><Button asChild variant="outline"><Link to="/panel-search">New search</Link></Button></div>
+      <div className="form-actions"><Button asChild variant="outline"><Link to="/advanced-search">New search</Link></Button></div>
     </main>
   )
 }

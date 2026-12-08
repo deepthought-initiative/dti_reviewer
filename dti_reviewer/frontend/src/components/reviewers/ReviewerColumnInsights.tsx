@@ -63,7 +63,7 @@ export function AffiliationValues({ column }: { column: Column<Author> }) {
   const limit = 50
   return <details className="affiliation-values">
     <summary>Choose recorded values{selection ? ` (${selection.values.size})` : ""}</summary>
-    <p>Exact affiliation text, not grouped institutions. Choosing values replaces the text condition above.</p>
+    <p>These are the exact affiliation texts. The app does not merge names of the same institution. Choosing values replaces the text condition above.</p>
     <Input aria-label="Search affiliation values" placeholder="Find affiliation values…" value={query} onChange={(event) => setQuery(event.target.value)} />
     <Select label="Affiliation selection mode" value={(selection?.exclude ?? exclude) ? "exclude" : "include"}
       onValueChange={(mode) => {

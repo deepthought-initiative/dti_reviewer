@@ -25,11 +25,13 @@ export default function PanelFields({ name, keywords, disabled, onChange, onSavi
     const [selection, setSelection] = useState("")
     const [error, setError] = useState("")
     const [message, setMessage] = useState("")
+    // With no choice made, keywords passed in (the current search) show as custom keywords.
+    const shown = selection || (keywords ? "custom" : "")
     const preset = presets?.find((item) => `preset:${item.id}` === selection)
     const field = selection.startsWith("field:") ? selection.slice(6) : null
     const originalName = preset?.name ?? field ?? ""
     const originalKeywords = preset?.keywords ?? (field ? panelFields[field as keyof typeof panelFields] : "")
-    const dirty = name !== originalName || keywords !== originalKeywords
+    const dirty = Boolean(selection) && (name !== originalName || keywords !== originalKeywords)
     const valid = name.trim().length > 0 && keywords.trim().length >= 3
 
     useEffect(() => {
@@ -104,13 +106,13 @@ export default function PanelFields({ name, keywords, disabled, onChange, onSavi
         <fieldset className="panel-fields" disabled={disabled || presets === null}>
             <div className="panel-field-picker">
                 <span>Research field or saved preset</span>
-                <Select label="Research field or saved preset" placeholder="Choose a field" autoFocus value={selection} onValueChange={choose} options={[
+                <Select label="Research field or saved preset" placeholder="Choose a field" autoFocus value={shown} onValueChange={choose} options={[
                     { value: "custom", label: "Custom keywords" },
                     ...presets?.length ? [{ label: "Your saved presets", options: presets.map((item) => ({ value: `preset:${item.id}`, label: item.name })) }] : [],
                     { label: "Research fields", options: Object.keys(panelFields).map((item) => ({ value: `field:${item}`, label: item })) },
                 ]} />
             </div>
-            {selection && <>
+            {shown && <>
                 <label>
                     <span>Preset name</span>
                     <Input value={name} maxLength={120} required placeholder="Black hole panel"

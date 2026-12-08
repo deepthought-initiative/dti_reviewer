@@ -1,49 +1,13 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { PencilSimple, Plus, Trash, UsersThree } from "@phosphor-icons/react"
+import { PencilSimple, Trash } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
-import { AuthorPapers } from "@/components/reviewers/AuthorPapers"
-import { Person, SeatBoard, type Selection } from "@/components/PanelBoard"
-import { useApi, useSearch } from "@/hooks/use-api"
+import { ExportButtons, PanelDetails, Person, Profile, SeatBoard, type Selection } from "@/components/PanelBoard"
+import { isRunning, useApi, useSearch } from "@/hooks/use-api"
+import { ReviewerProgress } from "@/components/reviewers/ReviewerProgress"
 import "../reviewer.css"
 
-type Panel = { id: number; search_id: string; title: string; description: string; selection: Selection; updated_at: string }
-
-export function PanelsPage() {
-  const api = useApi()
-  const [panels, setPanels] = useState<Panel[] | null>(null)
-  const [error, setError] = useState("")
-  useEffect(() => {
-    api("api/panels").then((data) => setPanels(data.panels)).catch((error: Error) => setError(error.message))
-  }, [api])
-
-  return (
-    <main className="reviewer-page">
-      <header className="reviewer-heading">
-        <div className="chat-heading-row">
-          <h1>Panel Builder</h1>
-          <Button asChild><Link to="/panels/new"><Plus size={17} aria-hidden="true" />New panel</Link></Button>
-        </div>
-        <p>Build a review panel: find candidates, seat reviewers, and line up backups.</p>
-      </header>
-      {error ? <p role="alert" className="search-error">{error}</p>
-        : !panels ? <p role="status">Loading panels…</p>
-        : !panels.length ? <div className="reviewer-empty">
-          <UsersThree size={32} aria-hidden="true" />
-          <h2>No panels yet</h2>
-          <p>Choose New panel to start your first one.</p>
-        </div>
-        : <ul className="panel-list">{panels.map((panel) => (
-          <li key={panel.id}><Link to={`/panels/${panel.id}`}>
-            <strong>{panel.title}</strong>
-            {panel.description && <span>{panel.description}</span>}
-            <small>{panel.selection.seats.filter((index) => index !== null).length} of {panel.selection.seats.length} seats filled.
-              Updated {new Date(panel.updated_at).toLocaleDateString()}.</small>
-          </Link></li>
-        ))}</ul>}
-    </main>
-  )
-}
+export type Panel = { id: number; search_id: string; title: string; description: string; selection: Selection; updated_at: string }
 
 export default function PanelPage() {
   const { id } = useParams()
@@ -60,16 +24,19 @@ export default function PanelPage() {
   }, [id, api])
 
   async function remove() {
-    if (!panel || !window.confirm(`Delete "${panel.title}"? The search results stay in your chats.`)) return
+    if (!panel || !window.confirm(`Delete "${panel.title}"? The search results stay in History.`)) return
     try {
       await api(`api/panels/${panel.id}`, "DELETE")
-      navigate("/panels")
+      navigate("/history")
     } catch (error) {
       setError(error instanceof Error ? error.message : "Panel could not be deleted.")
     }
   }
 
   if (error || searchError) return <main className="reviewer-page"><p role="alert" className="search-error">{error || searchError}</p></main>
+  // A panel can be saved while its search still runs, so show the run's progress or failure until results arrive.
+  if (search && isRunning(search)) return <main className="reviewer-page"><ReviewerProgress progress={search.state === "PROGRESS" ? search : null} /></main>
+  if (search?.state === "FAILURE") return <main className="reviewer-page"><p role="alert" className="search-error">{search.message}</p></main>
   if (!panel || !authors) return <main className="reviewer-page"><p role="status">Loading panel…</p></main>
   const { seats, alternates } = panel.selection
   const activeSeat = active === null ? null : seats.indexOf(active)
@@ -79,7 +46,8 @@ export default function PanelPage() {
       <header className="reviewer-heading">
         <div className="chat-heading-row">
           <h1>{panel.title}</h1>
-          <Button variant="outline" onClick={() => void remove()}><Trash size={17} aria-hidden="true" />Delete</Button>
+          <ExportButtons title={panel.title} authors={authors} selection={panel.selection} />
+          <Button variant="outline" className="cancel-button" onClick={() => void remove()}><Trash size={17} aria-hidden="true" />Delete</Button>
           <Button asChild><Link to={`/panels/${panel.id}/edit`}><PencilSimple size={17} aria-hidden="true" />Edit panel</Link></Button>
         </div>
         {panel.description && <p>{panel.description}</p>}
@@ -100,11 +68,11 @@ export default function PanelPage() {
             </div>
           ))}
         </section>
-        <SeatBoard title={panel.title} authors={authors} seats={seats} activeSeat={activeSeat}
+        <SeatBoard title={panel.title} authors={authors} seats={seats} backups={alternates} activeSeat={activeSeat}
           onSeat={(seat) => setActive(seats[seat])} />
         <section className="panel-detail" aria-label="Details">
-          {active === null ? <p className="panel-empty">Choose a person to see their matched papers.</p>
-            : <AuthorPapers author={authors[active]} id="panel-person" />}
+          {active === null ? <PanelDetails authors={authors} selection={panel.selection} search={search} />
+            : <Profile author={authors[active]} />}
         </section>
       </div>
     </main>

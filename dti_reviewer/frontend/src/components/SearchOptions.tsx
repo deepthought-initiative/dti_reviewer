@@ -48,9 +48,9 @@ export default function SearchOptions({ value, onChange, disabled }: {
             onChange={event => update("max_papers", event.target.value === "" ? NaN : Number(event.target.value))} />
         </label>
       </div>
-      <p>Similarity measures vocabulary overlap. The existing search excludes scores of 0.92 and above.</p>
+      <p>Similarity measures vocabulary overlap. The search always leaves out papers that score 0.92 or higher.</p>
       <h2>Reviewers to return</h2>
-      <p>All conditions must match. These filters preserve the scores and ranks calculated from matching papers.</p>
+      <p>All conditions must match. These filters do not change the scores or ranks.</p>
       <div className="proposal-fields">
         <label><span>Minimum matched papers per reviewer</span>
           <Input type="number" min={1} max={value.max_papers} step={1} required value={Number.isNaN(value.min_papers) ? "" : value.min_papers}
@@ -72,7 +72,7 @@ export default function SearchOptions({ value, onChange, disabled }: {
             onChange={event => update("affiliation_text", event.target.value)} />
         </label>}
       </div>
-      <p>Matches the affiliation shown in results, ignoring case. This may not be current employment. “Excludes” also includes missing affiliations.</p>
+      <p>Matches the affiliation shown in results, ignoring case. This may not be current employment. Excludes keeps people with no affiliation listed.</p>
       {labels.length > 0 && <div className="search-option-chips" aria-label="Active search options">
         {labels.map(({ key, text }) => <Button key={key} type="button" variant="outline" size="sm"
           aria-label={`Remove ${text}`} onClick={() => onChange({ ...value, [key]: defaultSearchOptions[key], ...(key === "affiliation_mode" ? { affiliation_text: "" } : {}) })}>

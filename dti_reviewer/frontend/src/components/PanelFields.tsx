@@ -4,8 +4,10 @@ import { ArrowCounterClockwise, FloppyDisk, Trash } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Select } from "@/components/ui/select"
 import panelFields from "@/data/panelFields.json"
 import type { Session } from "@/pages/LoginPage"
+import { fillExampleOnTab } from "@/lib/utils"
 
 type Preset = { id: number; name: string; keywords: string; source_field: string | null }
 const endpoint = `${import.meta.env.BASE_URL}api/panel-presets`
@@ -23,11 +25,13 @@ export default function PanelFields({ name, keywords, disabled, onChange, onSavi
     const [selection, setSelection] = useState("")
     const [error, setError] = useState("")
     const [message, setMessage] = useState("")
+    // With no choice made, keywords passed in (the current search) show as custom keywords.
+    const shown = selection || (keywords ? "custom" : "")
     const preset = presets?.find((item) => `preset:${item.id}` === selection)
     const field = selection.startsWith("field:") ? selection.slice(6) : null
     const originalName = preset?.name ?? field ?? ""
     const originalKeywords = preset?.keywords ?? (field ? panelFields[field as keyof typeof panelFields] : "")
-    const dirty = name !== originalName || keywords !== originalKeywords
+    const dirty = Boolean(selection) && (name !== originalName || keywords !== originalKeywords)
     const valid = name.trim().length > 0 && keywords.trim().length >= 3
 
     useEffect(() => {
@@ -100,29 +104,26 @@ export default function PanelFields({ name, keywords, disabled, onChange, onSavi
 
     return (
         <fieldset className="panel-fields" disabled={disabled || presets === null}>
-            <label>
+            <div className="panel-field-picker">
                 <span>Research field or saved preset</span>
-                <select autoFocus value={selection} onChange={(event) => choose(event.target.value)} required>
-                    <option value="" disabled>Choose a field</option>
-                    <option value="custom">Custom keywords</option>
-                    {presets && presets.length > 0 && <optgroup label="Your saved presets">
-                        {presets.map((item) => <option key={item.id} value={`preset:${item.id}`}>{item.name}</option>)}
-                    </optgroup>}
-                    <optgroup label="Research fields">
-                        {Object.keys(panelFields).map((item) => <option key={item} value={`field:${item}`}>{item}</option>)}
-                    </optgroup>
-                </select>
-            </label>
-            {selection && <>
+                <Select label="Research field or saved preset" placeholder="Choose a field" autoFocus value={shown} onValueChange={choose} options={[
+                    { value: "custom", label: "Custom keywords" },
+                    ...presets?.length ? [{ label: "Your saved presets", options: presets.map((item) => ({ value: `preset:${item.id}`, label: item.name })) }] : [],
+                    { label: "Research fields", options: Object.keys(panelFields).map((item) => ({ value: `field:${item}`, label: item })) },
+                ]} />
+            </div>
+            {shown && <>
                 <label>
                     <span>Preset name</span>
-                    <Input value={name} maxLength={120} required placeholder="e.g. Black hole panel"
+                    <Input value={name} maxLength={120} required placeholder="Black hole panel"
+                        onKeyDown={(event) => fillExampleOnTab(event, (value) => onChange(value, keywords))}
                         onChange={(event) => { onChange(event.target.value, keywords); setMessage("") }} />
                 </label>
                 <label>
                     <span>Keywords</span>
                     <Textarea value={keywords} minLength={3} maxLength={20000} required
-                        aria-describedby="panel-keywords-help" placeholder="e.g. black holes, accretion disks, active galactic nuclei"
+                        aria-describedby="panel-keywords-help" placeholder="black holes, accretion disks, active galactic nuclei"
+                        onKeyDown={(event) => fillExampleOnTab(event, (value) => onChange(name, value))}
                         onChange={(event) => { onChange(name, event.target.value); setMessage("") }} />
                 </label>
                 <p id="panel-keywords-help" className="text-sm text-muted-foreground">Separate keywords with commas. Save this list to use it again.</p>

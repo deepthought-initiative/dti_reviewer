@@ -1,0 +1,55 @@
+{
+  "2010": [
+    {
+      "title": ["Exoplanet atmosphere poster"],
+      "bibcode": "2010poster",
+      "abstract": "Poster on exoplanet atmospheres and water vapor.",
+      "author": ["Poster, Not Refereed"],
+      "orcid_user": ["-"],
+      "aff": ["Nowhere"],
+      "refereed": false
+    },
+    {
+      "title": ["Water vapor in hot Jupiter atmospheres"],
+      "bibcode": "2010exo",
+      "abstract": "Transmission spectroscopy of hot Jupiter exoplanet atmospheres reveals water vapor.",
+      "author": ["Rivera, Ana", "Chen, Li"],
+      "orcid_user": ["0000-0001", "-"],
+      "aff": ["MIT", "Caltech"]
+    },
+    {
+      "title": ["Dark matter halos from weak lensing"],
+      "bibcode": "2010lens",
+      "abstract": "Galaxy cluster dark matter halo mass profiles measured with weak gravitational lensing.",
+      "author": ["Okafor, Ben"],
+      "orcid_user": ["-"],
+      "aff": ["ESO"]
+    }
+  ],
+  "2011": [
+    {
+      "title": ["Clouds and water in exoplanet atmospheres"],
+      "bibcode": "2011exo",
+      "abstract": "Water vapor and clouds in exoplanet atmospheres from transmission spectra.",
+      "author": ["Rivera, A.", "chen,  li", ""],
+      "orcid_user": ["0000-0001", "", ""],
+      "aff": ["MIT", "Caltech", ""]
+    },
+    {
+      "title": ["Exact copy of the test query"],
+      "bibcode": "2011copy",
+      "abstract": "Exoplanet atmospheres studied with transmission spectroscopy to detect water vapor.",
+      "author": ["Copy, Exact"],
+      "orcid_user": ["-"],
+      "aff": ["Nowhere"]
+    },
+    {
+      "title": ["Cosmic rays from supernova remnants"],
+      "bibcode": "2011snr",
+      "abstract": "Supernova remnant shocks accelerate cosmic rays to high energies.",
+      "author": ["Okafor, Ben", "Novak, Eva"],
+      "orcid_user": ["-", "-"],
+      "aff": ["ESO", "Prague"]
+    }
+  ]
+}

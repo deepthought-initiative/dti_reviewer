@@ -11,6 +11,36 @@ from storage.paper_metadata import METADATA_COLUMNS, YEARS, source_signature
 
 
 def build_year(connection, ads_dir, embeddings_dir, year):
+    """
+    Copy one year's paper metadata from parquet into the lookup database.
+
+    Only papers that have a vector, listed in
+    ``refereed_row_indices.npy``, are copied. Each paper is stored as
+    JSON under its parquet row index.
+
+    Parameters
+    ----------
+    connection : sqlite3.Connection
+        Open connection to the database being built.
+    ads_dir : pathlib.Path
+        Folder holding ``year=<year>/data.parquet``.
+    embeddings_dir : pathlib.Path
+        Folder holding ``<year>/refereed_row_indices.npy`` and
+        ``<year>/tfidf_embeddings_refereed.npz``.
+    year : int
+        Year to copy.
+
+    Returns
+    -------
+    int
+        Number of papers copied.
+
+    Raises
+    ------
+    ValueError
+        If the row indices are invalid or do not match the vectors or
+        the parquet file, or if a source file changes during the build.
+    """
     signature = source_signature(ads_dir, embeddings_dir, year)
     year_dir = embeddings_dir / str(year)
     indices = np.load(
@@ -67,6 +97,27 @@ def build_year(connection, ads_dir, embeddings_dir, year):
 
 
 def build_metadata(ads_dir, embeddings_dir, output):
+    """
+    Build the paper metadata database for every year in `YEARS`.
+
+    The database is written to a temporary file next to *output* and
+    moved into place only after it passes an integrity check, so
+    readers never see a partial build.
+
+    Parameters
+    ----------
+    ads_dir, embeddings_dir : str or pathlib.Path
+        Source folders, see `build_year`.
+    output : str or pathlib.Path
+        Path of the finished database.
+
+    Raises
+    ------
+    FileExistsError
+        If the temporary file of another build already exists.
+    ValueError
+        If a year fails to build or the database fails its checks.
+    """
     ads_dir = Path(ads_dir)
     embeddings_dir = Path(embeddings_dir)
     output = Path(output)
@@ -120,6 +171,22 @@ def build_metadata(ads_dir, embeddings_dir, output):
 
 
 def metadata_is_current(ads_dir, embeddings_dir, output):
+    """
+    Check whether *output* was built from the current source files.
+
+    Parameters
+    ----------
+    ads_dir, embeddings_dir : pathlib.Path
+        Source folders, see `build_year`.
+    output : pathlib.Path
+        Path of the metadata database.
+
+    Returns
+    -------
+    bool
+        True if *output* exists and holds a matching source signature
+        for every year in `YEARS`.
+    """
     if not output.is_file():
         return False
     connection = sqlite3.connect(
@@ -140,6 +207,13 @@ def metadata_is_current(ads_dir, embeddings_dir, output):
 
 
 def main():
+    """
+    Build the metadata database unless it is already current.
+
+    Reads the ``ADS_UNIFIED_DIR``, ``EMBEDDINGS_DIR`` and
+    ``PAPER_METADATA_PATH`` environment variables, and first removes
+    files left by an interrupted build.
+    """
     ads_dir = Path(os.environ["ADS_UNIFIED_DIR"])
     embeddings_dir = Path(os.environ["EMBEDDINGS_DIR"])
     output = Path(os.environ["PAPER_METADATA_PATH"])
